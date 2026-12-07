@@ -1,0 +1,163 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/img/logo.png';
+import { site } from '../data/site';
+---
+
+<div class="chq" aria-hidden="true"></div>
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div class="foot-brand">
+      <a href="/" class="foot-logo" aria-label="UM-SEM home">
+        <Image src={logo} alt="UM-SEM" width={92} height={90} loading="lazy" />
+        <div>
+          <strong>{site.name}</strong>
+          <span>{site.fullName}</span>
+        </div>
+      </a>
+      <p class="foot-note">{site.location}</p>
+    </div>
+
+    <div class="foot-col">
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/about">About &amp; Legacy</a></li>
+        <li><a href="/car">The Car</a></li>
+        <li><a href="/team">Team</a></li>
+      </ul>
+    </div>
+
+    <div class="foot-col">
+      <h4>Get Involved</h4>
+      <ul>
+        <li><a href="/sponsors">Partner With Us</a></li>
+        <li><a href="/updates">Updates &amp; Gallery</a></li>
+        <li><a href="/join">Join Us</a></li>
+        <li><a href="/contact">Contact</a></li>
+      </ul>
+    </div>
+
+    <div class="foot-col">
+      <h4>Connect</h4>
+      <ul>
+        <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li>
+          <a href={site.socials.linkedin.url} target="_blank" rel="noopener noreferrer">
+            {site.socials.linkedin.label}
+          </a>
+        </li>
+        <li>
+          <a href={site.socials.instagram.url} target="_blank" rel="noopener noreferrer">
+            {site.socials.instagram.label}
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap foot-bottom">
+    <div>© {new Date().getFullYear()} UM-SEM · Universiti Malaya Shell Eco-marathon Team</div>
+    <div>Built by UM-SEM students · {site.shortLocation}</div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--darker);
+    color: var(--mute);
+    padding: 48px var(--gutter) 28px;
+    font-size: 14px;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+    gap: 32px;
+    padding-bottom: 36px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .foot-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+
+  .foot-logo img {
+    height: 48px;
+    width: auto;
+  }
+
+  .foot-logo strong {
+    display: block;
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 24px;
+    line-height: 1;
+  }
+
+  .foot-logo span {
+    display: block;
+    font-size: 13px;
+    color: var(--mute);
+    margin-top: 2px;
+  }
+
+  .foot-note {
+    margin: 0;
+    font-size: 14px;
+    max-width: 38ch;
+  }
+
+  .foot-col h4 {
+    font-family: var(--disp);
+    font-style: italic;
+    font-size: 20px;
+    color: var(--y);
+    margin-bottom: 12px;
+  }
+
+  .foot-col ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  .foot-col a {
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+
+  .foot-col a:hover {
+    color: var(--y);
+    text-decoration: underline;
+  }
+
+  .foot-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding-top: 22px;
+    font-size: 13px;
+  }
+
+  @media (max-width: 860px) {
+    .footer-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 520px) {
+    .footer-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

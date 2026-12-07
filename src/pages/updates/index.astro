@@ -1,0 +1,170 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GalleryLightbox from '../../components/GalleryLightbox.astro';
+
+const updates = (await getCollection('updates')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+function formatDate(d: Date) {
+  return d.toLocaleDateString('en-MY', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+---
+
+<BaseLayout
+  title="Updates & Gallery"
+  description="Follow UM-SEM's workshop progress, industrial visits, UM-SEM Racer events, and explore our full photo gallery."
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="eyebrow">Workshop Devlog &amp; Media</span>
+      <h1>From the workshop <span>and beyond</span></h1>
+      <p class="lede">
+        Progress notes from our 2027 prototype build, industrial visits, campus outreach, and our
+        photo archive.
+      </p>
+      <div class="actions">
+        <a class="btn fill" href="#gallery">Jump to photo gallery</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Updates / Articles -->
+  <section class="band">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Build log &amp; events</span>
+          <h2>Club Updates</h2>
+        </div>
+        <p class="lede">Stories and engineering milestones from the 2026/27 season.</p>
+      </div>
+
+      <div class="posts-grid">
+        {
+          updates.map((post) => (
+            <a class="post-card" href={`/updates/${post.id}`}>
+              <div class="post-thumb">
+                <Image src={post.data.cover} alt={post.data.coverAlt} width={720} loading="lazy" />
+                <span class="post-cat">{post.data.category}</span>
+              </div>
+              <div class="post-body">
+                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                <h3>{post.data.title}</h3>
+                <p>{post.data.excerpt}</p>
+                <span class="read-more">Read update &rarr;</span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Full Filterable Photo Gallery -->
+  <section class="band deep" id="gallery">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Moments</span>
+          <h2>Photo Gallery</h2>
+        </div>
+        <p class="lede">Click any photo to view fullscreen. Use arrow keys or Escape to navigate.</p>
+      </div>
+      <GalleryLightbox />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .posts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .post-card {
+    background: var(--card);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    text-decoration: none;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+
+  .post-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--y);
+  }
+
+  .post-thumb {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .post-thumb img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .post-cat {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(21, 21, 21, 0.85);
+    color: var(--y);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .post-body {
+    padding: 20px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .post-body time {
+    font-size: 13px;
+    color: var(--mute);
+    font-weight: 600;
+  }
+
+  .post-body h3 {
+    font-size: 28px;
+    line-height: 1.06;
+  }
+
+  .post-body p {
+    font-size: 15px;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  .read-more {
+    margin-top: auto;
+    padding-top: 10px;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--y);
+  }
+
+  @media (max-width: 760px) {
+    .posts-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

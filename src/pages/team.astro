@@ -1,0 +1,334 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { leadership, teamGroups } from '../data/team';
+---
+
+<BaseLayout
+  title="Our Team"
+  description="Meet the leadership, advisors, and 10 technical and admin departments behind UM-SEM's 2027 Shell Eco-marathon prototype."
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="eyebrow">Season 2026/27 Roster</span>
+      <h1>The people <span>behind the car</span></h1>
+      <p class="lede">
+        More than 50 Universiti Malaya students, faculty advisors, and industry mentors working
+        together across 6 technical and 4 administrative departments.
+      </p>
+    </div>
+  </section>
+
+  <!-- Leadership & Advisors -->
+  <section class="band">
+    <div class="wrap">
+      <h2 class="sub-h">Leadership &amp; Advisors</h2>
+      <div class="lead">
+        <div class="lead-card">
+          <div class="r">President</div>
+          <div class="n">{leadership.president}</div>
+        </div>
+        <div class="lead-card">
+          <div class="r">Vice President</div>
+          <div class="n">{leadership.vicePresident}</div>
+        </div>
+        <div class="lead-card">
+          <div class="r">Advisors</div>
+          <ul>
+            <li>
+              <b>Commercial:</b> {leadership.commercialAdvisors.join(', ')}
+            </li>
+            <li>
+              <b>Technical:</b> {leadership.technicalAdvisors.join(', ')}
+            </li>
+          </ul>
+        </div>
+        <div class="lead-card">
+          <div class="r">Industrial advisor</div>
+          <div class="n">{leadership.industrialAdvisor.name}</div>
+          <div class="d">{leadership.industrialAdvisor.role}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filterable Roster -->
+  <section class="band deep">
+    <div class="wrap" data-team-filter>
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Departments</span>
+          <h2>Full Team Roster</h2>
+        </div>
+
+        <div class="roster-tabs" role="tablist" aria-label="Filter team roster">
+          <button type="button" class="r-tab active" data-group="all" role="tab" aria-selected="true">
+            All (10)
+          </button>
+          <button type="button" class="r-tab" data-group="technical" role="tab" aria-selected="false">
+            Technical (6)
+          </button>
+          <button type="button" class="r-tab" data-group="admin" role="tab" aria-selected="false">
+            Admin (4)
+          </button>
+        </div>
+      </div>
+
+      {
+        teamGroups.map((group) => (
+          <div class="roster-section" data-roster-group={group.id}>
+            <div class="grid-h">{group.title}</div>
+            <div class="roster" style={`--c: ${group.columns}`}>
+              {group.units.map((unit) => (
+                <article class="unit">
+                  {unit.grp && <div class="grp">{unit.grp}</div>}
+                  <h3>{unit.name}</h3>
+                  <div class="hod">
+                    <small>{unit.hodLabel || 'HOD'}</small>
+                    {unit.hod.map((person, idx) => (
+                      <>
+                        {idx > 0 && <br />}
+                        {person}
+                      </>
+                    ))}
+                  </div>
+                  {unit.members.length > 0 && (
+                    <ul>
+                      {unit.members.map((member) => (
+                        <li>{member}</li>
+                      ))}
+                    </ul>
+                  )}
+                </article>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+
+      <div class="join-strip">
+        <div>
+          <h3>Want to see your name on next season's grid?</h3>
+          <p>Learn what each technical and admin department does and how to join UM-SEM.</p>
+        </div>
+        <a class="btn fill" href="/join">Go to Join Us</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lead {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .lead-card {
+    background: var(--card);
+    border: 1px solid var(--line-soft);
+    border-top: 3px solid var(--y);
+    border-radius: var(--radius-md);
+    padding: 20px;
+  }
+
+  .lead-card .r {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--y);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .lead-card .n {
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 28px;
+    line-height: 1.08;
+    margin-top: 6px;
+  }
+
+  .lead-card ul {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    font-size: 14px;
+    display: grid;
+    gap: 6px;
+  }
+
+  .lead-card .d {
+    font-size: 14px;
+    color: var(--mute);
+    margin-top: 6px;
+  }
+
+  .roster-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .r-tab {
+    min-height: 38px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-soft);
+    font: 600 14px var(--body);
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .r-tab:hover {
+    border-color: var(--y);
+    color: var(--ink);
+  }
+
+  .r-tab.active {
+    background: var(--y);
+    border-color: var(--y);
+    color: var(--deep);
+    font-weight: 700;
+  }
+
+  .roster-section[hidden] {
+    display: none;
+  }
+
+  .grid-h {
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 30px;
+    margin: 8px 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .grid-h::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: var(--line);
+  }
+
+  .roster {
+    display: grid;
+    grid-template-columns: repeat(var(--c), minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 38px;
+  }
+
+  .unit {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 18px 18px 16px;
+    background: var(--bg);
+  }
+
+  .unit .grp {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--mute);
+    margin-bottom: 3px;
+  }
+
+  .unit h3 {
+    font-size: 23px;
+    color: var(--y);
+  }
+
+  .unit .hod {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 10px 0 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .unit .hod small {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--mute);
+    margin-bottom: 2px;
+  }
+
+  .unit ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+
+  .unit li {
+    padding: 2px 0;
+  }
+
+  .join-strip {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .join-strip p {
+    margin: 4px 0 0;
+    color: var(--mute);
+    font-size: 15px;
+  }
+
+  @media (max-width: 980px) {
+    .lead {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .roster {
+      --c: 2 !important;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .lead {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .roster {
+      --c: 1 !important;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-team-filter]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('.r-tab')];
+    const sections = [...root.querySelectorAll<HTMLElement>('[data-roster-group]')];
+
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.group || 'all';
+        tabs.forEach((t) => {
+          const active = t === btn;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        sections.forEach((sec) => {
+          sec.hidden = target !== 'all' && sec.dataset.rosterGroup !== target;
+        });
+      });
+    });
+  });
+</script>

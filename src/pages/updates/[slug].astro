@@ -1,0 +1,189 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('updates');
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const allPosts = (await getCollection('updates'))
+  .filter((p) => p.id !== post.id)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 2);
+
+const formattedDate = post.data.date.toLocaleDateString('en-MY', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<BaseLayout title={post.data.title} description={post.data.excerpt}>
+  <article class="band article-band">
+    <div class="wrap article-wrap">
+      <a class="back-link" href="/updates">&larr; Back to all updates</a>
+
+      <header class="article-head">
+        <div class="article-meta">
+          <span class="pill">{post.data.category}</span>
+          <time datetime={post.data.date.toISOString()}>{formattedDate}</time>
+        </div>
+        <h1>{post.data.title}</h1>
+        <p class="lede">{post.data.excerpt}</p>
+      </header>
+
+      <figure class="article-cover">
+        <Image src={post.data.cover} alt={post.data.coverAlt} width={1100} loading="eager" />
+      </figure>
+
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+
+  {
+    allPosts.length > 0 && (
+      <section class="band deep">
+        <div class="wrap">
+          <h2 class="sub-h">More updates</h2>
+          <div class="more-grid">
+            {allPosts.map((other) => (
+              <a class="more-card" href={`/updates/${other.id}`}>
+                <span class="pill">{other.data.category}</span>
+                <h3>{other.data.title}</h3>
+                <p>{other.data.excerpt}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .article-wrap {
+    max-width: 820px;
+  }
+
+  .back-link {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+    margin-bottom: 22px;
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+  }
+
+  .article-head {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 26px;
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--mute);
+  }
+
+  .article-head h1 {
+    font-size: clamp(36px, 5vw, 56px);
+  }
+
+  .article-head .lede {
+    margin: 0;
+  }
+
+  .article-cover {
+    margin: 0 0 32px;
+  }
+
+  .article-cover img {
+    width: 100%;
+    border-radius: var(--radius-md);
+    max-height: 480px;
+    object-fit: cover;
+  }
+
+  .prose {
+    font-size: 17px;
+    line-height: 1.72;
+    color: var(--ink-soft);
+  }
+
+  .prose :global(h2),
+  .prose :global(h3) {
+    color: var(--ink);
+    margin: 1.6em 0 0.5em;
+  }
+
+  .prose :global(h3) {
+    font-size: 28px;
+    color: var(--y);
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: 22px;
+    margin: 0 0 1.2em;
+  }
+
+  .prose :global(li) {
+    margin: 6px 0;
+  }
+
+  .prose :global(strong) {
+    color: var(--ink);
+  }
+
+  .more-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .more-card {
+    background: var(--card);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    text-decoration: none;
+    color: var(--ink);
+    display: grid;
+    gap: 10px;
+    transition: border-color 0.15s, transform 0.15s;
+  }
+
+  .more-card:hover {
+    border-color: var(--y);
+    transform: translateY(-2px);
+  }
+
+  .more-card p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--mute);
+  }
+
+  @media (max-width: 680px) {
+    .more-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

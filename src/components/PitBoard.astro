@@ -1,0 +1,161 @@
+---
+import { milestones } from '../data/timeline';
+import { site } from '../data/site';
+
+const serializedMilestones = JSON.stringify(milestones);
+---
+
+<aside
+  class="pit"
+  aria-label="Season status"
+  data-milestones={serializedMilestones}
+  data-race-date={site.raceTargetDate}
+>
+  <div class="pit-top">
+    <div class="k">{site.season} · now</div>
+    <div class="countdown" id="pitCountdown" aria-live="polite">2027 Season</div>
+  </div>
+  <div class="v" id="pitNow">Final assembly, testing and shipping the car</div>
+  <div class="row">
+    <div>
+      <b>Next</b>
+      <span id="pitNext">Race days in Qatar</span>
+    </div>
+    <div>
+      <b>Race</b>
+      <span>{site.raceEvent}</span>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .pit {
+    background: var(--y);
+    color: var(--deep);
+    border-radius: var(--radius-md);
+    padding: 20px 26px 20px 22px;
+    box-shadow: 0 14px 44px rgba(0, 0, 0, 0.45);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pit::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 18px;
+    background: conic-gradient(#1d1d1d 25%, var(--y) 0 50%, #1d1d1d 0 75%, var(--y) 0) 0 0 / 9px 9px;
+  }
+
+  .pit-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-right: 14px;
+  }
+
+  .pit .k {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.78;
+  }
+
+  .countdown {
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(29, 29, 29, 0.14);
+    color: var(--deep);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .pit .v {
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: clamp(26px, 2.5vw, 31px);
+    line-height: 1.05;
+    margin: 6px 14px 14px 0;
+  }
+
+  .pit .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    border-top: 2px solid rgba(0, 0, 0, 0.18);
+    padding-top: 12px;
+    padding-right: 16px;
+  }
+
+  .pit .row div {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .pit .row b {
+    display: block;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    opacity: 0.72;
+    margin-bottom: 2px;
+  }
+
+  @media (max-width: 480px) {
+    .pit .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.pit[data-milestones]').forEach((pit) => {
+    const raw = pit.dataset.milestones;
+    const raceDateRaw = pit.dataset.raceDate;
+    if (!raw) return;
+
+    const list: Array<{ end: string; what: string }> = JSON.parse(raw);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    let cur = -1;
+    list.forEach((step, idx) => {
+      const [y, m, d] = step.end.split('-').map(Number);
+      const end = new Date(y, m - 1, d);
+      if (today <= end && cur < 0) cur = idx;
+    });
+
+    const pitNow = pit.querySelector('#pitNow');
+    const pitNext = pit.querySelector('#pitNext');
+    const pitCountdown = pit.querySelector('#pitCountdown');
+
+    if (pitNow && pitNext) {
+      if (cur >= 0) {
+        pitNow.textContent = list[cur].what;
+        pitNext.textContent = list[cur + 1] ? list[cur + 1].what : 'Next season';
+      } else {
+        pitNow.textContent = 'Season complete';
+        pitNext.textContent = 'Planning the next car';
+      }
+    }
+
+    if (pitCountdown && raceDateRaw) {
+      const [ry, rm, rd] = raceDateRaw.split('-').map(Number);
+      const target = new Date(ry, rm - 1, rd);
+      const diffDays = Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+      if (diffDays > 0) {
+        pitCountdown.textContent = `${diffDays} days to race window`;
+      } else if (diffDays >= -28) {
+        pitCountdown.textContent = 'Race window live';
+      } else {
+        pitCountdown.textContent = '2027 Season wrapped';
+      }
+    }
+  });
+</script>

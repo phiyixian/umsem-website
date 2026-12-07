@@ -1,0 +1,433 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+import { technicalDepartments, adminDepartments } from '../data/departments';
+
+const allDepartments = [...technicalDepartments, ...adminDepartments];
+
+const perks = [
+  {
+    title: 'Real engineering, not slides',
+    body: 'Design in CAD, fabricate carbon fibre, solder PCBs, tune battery packs, and test in the lab.',
+  },
+  {
+    title: 'Cross-faculty teamwork',
+    body: 'Work alongside students from Mechanical, Electrical, Computer Science, Finance, and Media.',
+  },
+  {
+    title: 'Industry exposure',
+    body: 'Join factory visits, technical reviews with practising engineers, and sponsor networking events.',
+  },
+  {
+    title: 'International competition',
+    body: 'Represent Universiti Malaya and Malaysia at Shell Eco-marathon Asia-Pacific & Middle East.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'Do I need to be from the Faculty of Engineering to join?',
+    a: 'No! While technical departments naturally attract engineering and CS students, UM-SEM welcomes Universiti Malaya students from all faculties—especially across Industrial Relations, Finance & Sponsorship, Multimedia & Publicity, and I.T.',
+  },
+  {
+    q: 'Do I need prior experience with race cars or CAD?',
+    a: 'Not at all. Curiosity, reliability, and willingness to learn matter most. Senior members and HODs run onboarding workshops and design reviews throughout the season.',
+  },
+  {
+    q: 'When does recruitment open?',
+    a: 'We typically open recruitment ahead of a new build cycle. Follow @umsem2026 on Instagram for official intake announcements, briefing dates, and interview slots.',
+  },
+  {
+    q: 'What is the weekly time commitment?',
+    a: 'Commitment varies across the academic calendar—lighter during exam periods and more hands-on during design reviews, fabrication sprints, and pre-competition testing.',
+  },
+];
+---
+
+<BaseLayout
+  title="Join Us"
+  description="Explore all 10 technical and admin departments in UM-SEM and learn how Universiti Malaya students can join our next recruitment intake."
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="eyebrow">Student Recruitment</span>
+      <h1>Build the next <span>UM-SEM car</span> with us</h1>
+      <p class="lede">
+        Whether you love CAD and soldering irons or sponsorships, photography, and web engineering,
+        there is a place for you on the Universiti Malaya Shell Eco-marathon team.
+      </p>
+
+      <!-- Config-driven Recruitment Status Banner -->
+      <div class:list={['status-banner', { open: site.recruitment.open }]}>
+        <div>
+          <span class:list={['pill', { neutral: !site.recruitment.open }]}>
+            {site.recruitment.open ? 'Intake Open' : 'Intake Closed'} · {site.recruitment.intakeLabel}
+          </span>
+          <p>
+            {
+              site.recruitment.open
+                ? 'Applications are currently open! Pick a department below and apply today.'
+                : site.recruitment.nextIntakeNote
+            }
+          </p>
+        </div>
+        <div class="status-actions">
+          {
+            site.recruitment.open && site.recruitment.applyUrl ? (
+              <a class="btn fill" href={site.recruitment.applyUrl} target="_blank" rel="noopener noreferrer">
+                Apply now
+              </a>
+            ) : (
+              <>
+                <a
+                  class="btn fill"
+                  href={site.socials.instagram.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Follow {site.socials.instagram.handle}
+                </a>
+                <a
+                  class="btn ghost"
+                  href={`mailto:${site.email}?subject=UM-SEM%20Next%20Intake%20Interest`}
+                >
+                  Register interest by email
+                </a>
+              </>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why Join -->
+  <section class="band">
+    <div class="wrap">
+      <span class="eyebrow">Why join UM-SEM</span>
+      <h2 style="margin-bottom: 26px">What you'll gain on the team</h2>
+      <div class="perks">
+        {
+          perks.map((p) => (
+            <article class="perk-card">
+              <h3>{p.title}</h3>
+              <p>{p.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- All 10 Departments Explorer -->
+  <section class="band deep" id="departments">
+    <div class="wrap" data-dept-filter>
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Find your fit</span>
+          <h2>All 10 Departments</h2>
+        </div>
+
+        <div class="dept-tabs" role="tablist" aria-label="Filter departments">
+          <button type="button" class="d-tab active" data-track="All" role="tab" aria-selected="true">
+            All (10)
+          </button>
+          <button type="button" class="d-tab" data-track="Technical" role="tab" aria-selected="false">
+            Technical (6)
+          </button>
+          <button type="button" class="d-tab" data-track="Admin" role="tab" aria-selected="false">
+            Admin (4)
+          </button>
+        </div>
+      </div>
+
+      <div class="dept-grid">
+        {
+          allDepartments.map((d) => (
+            <article class="dept-item" data-dept-track={d.track}>
+              <div class="dept-top">
+                <span class="dept-track">{d.track}</span>
+                <span class="dept-grp">{d.group}</span>
+              </div>
+              <h3>{d.name}</h3>
+              <p>{d.summary}</p>
+              <ul>
+                {d.responsibilities.map((r) => (
+                  <li>{r}</li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="band">
+    <div class="wrap faq-wrap">
+      <div>
+        <span class="eyebrow">Questions</span>
+        <h2>Recruitment FAQ</h2>
+        <p class="lede" style="margin-top: 12px">
+          Still unsure which department matches your skills? Drop us a message and we'll help you
+          find the right fit.
+        </p>
+        <div style="margin-top: 20px">
+          <a class="btn ghost" href="/contact?topic=recruitment">Ask a question</a>
+        </div>
+      </div>
+
+      <div class="faq-list">
+        {
+          faqs.map((item) => (
+            <details class="faq-item">
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .status-banner {
+    margin-top: 12px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--y);
+    border-radius: var(--radius-md);
+    padding: 20px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .status-banner.open {
+    border-color: var(--y);
+    background: rgba(241, 201, 26, 0.08);
+  }
+
+  .status-banner p {
+    margin: 10px 0 0;
+    color: var(--ink-soft);
+    font-size: 15px;
+  }
+
+  .status-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .perks {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .perk-card {
+    background: var(--card);
+    border-top: 4px solid var(--y);
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    padding: 20px;
+  }
+
+  .perk-card h3 {
+    font-size: 23px;
+    margin-bottom: 8px;
+  }
+
+  .perk-card p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+
+  .dept-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .d-tab {
+    min-height: 38px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-soft);
+    font: 600 14px var(--body);
+    cursor: pointer;
+  }
+
+  .d-tab:hover {
+    border-color: var(--y);
+    color: var(--ink);
+  }
+
+  .d-tab.active {
+    background: var(--y);
+    border-color: var(--y);
+    color: var(--deep);
+    font-weight: 700;
+  }
+
+  .dept-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .dept-item {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 22px;
+  }
+
+  .dept-item[hidden] {
+    display: none;
+  }
+
+  .dept-top {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .dept-track {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: var(--y-dim);
+    color: var(--y);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .dept-grp {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--mute);
+  }
+
+  .dept-item h3 {
+    margin-bottom: 6px;
+  }
+
+  .dept-item p {
+    font-size: 14px;
+    color: var(--mute);
+    margin-bottom: 12px;
+  }
+
+  .dept-item ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+
+  .dept-item li {
+    margin: 3px 0;
+  }
+
+  .faq-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(28px, 5vw, 60px);
+    align-items: start;
+  }
+
+  .faq-list {
+    display: grid;
+    gap: 12px;
+  }
+
+  .faq-item {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+  }
+
+  .faq-item summary {
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item summary::after {
+    content: '+';
+    font-size: 22px;
+    line-height: 1;
+    color: var(--y);
+    flex: none;
+  }
+
+  .faq-item[open] summary::after {
+    content: '−';
+  }
+
+  .faq-item p {
+    margin: 12px 0 0;
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 960px) {
+    .perks {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .faq-wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .perks,
+    .dept-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-dept-filter]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('.d-tab')];
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-dept-track]')];
+
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const track = btn.dataset.track || 'All';
+        tabs.forEach((t) => {
+          const active = t === btn;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        cards.forEach((card) => {
+          card.hidden = track !== 'All' && card.dataset.deptTrack !== track;
+        });
+      });
+    });
+  });
+</script>

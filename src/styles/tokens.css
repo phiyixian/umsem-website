@@ -1,0 +1,34 @@
+:root {
+  color-scheme: dark;
+
+  /* Brand Livery Palette */
+  --bg: #2c2c2c;
+  --deep: #1d1d1d;
+  --darker: #151515;
+  --card: #353535;
+  --card-hover: #3d3d3d;
+  --line: #474747;
+  --line-soft: rgba(255, 255, 255, 0.1);
+  --ink: #f4f4f2;
+  --ink-soft: #deded9;
+  --mute: #b9b9b4;
+  --y: #f1c91a;
+  --y2: #ffe066;
+  --y-dim: rgba(241, 201, 26, 0.14);
+  --blue-zone: #7fd1ff;
+  --orange-zone: #ff8a5c;
+
+  /* Typography */
+  --disp: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Layout & Spacing */
+  --max-w: 1240px;
+  --max-w-wide: 1320px;
+  --gutter: max(5vw, 18px);
+  --band-py: clamp(52px, 7vw, 96px);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --nav-h: 74px;
+}

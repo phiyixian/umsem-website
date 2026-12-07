@@ -1,0 +1,293 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
+
+const topics = [
+  {
+    id: 'sponsorship',
+    label: 'Cash or In-Kind Sponsorship',
+    subject: 'UM-SEM 2027 Sponsorship Inquiry',
+    body: 'Hi UM-SEM Industrial Relations team,\n\nWe are interested in discussing sponsorship opportunities for your 2027 Shell Eco-marathon prototype.\n\nOrganisation:\nPreferred tier / contribution:\n',
+  },
+  {
+    id: 'partnership',
+    label: 'Industry / Technical Partnership',
+    subject: 'UM-SEM Industry Partnership Inquiry',
+    body: 'Hi UM-SEM team,\n\nWe would like to explore a technical, knowledge, or media partnership with UM-SEM.\n\nOrganisation:\nHow we can collaborate:\n',
+  },
+  {
+    id: 'recruitment',
+    label: 'Student Recruitment Question',
+    subject: 'UM-SEM Student Recruitment Question',
+    body: 'Hi UM-SEM team,\n\nI am a Universiti Malaya student interested in joining UM-SEM.\n\nFaculty & Year:\nDepartment(s) of interest:\n',
+  },
+  {
+    id: 'general',
+    label: 'Media & General Inquiry',
+    subject: 'UM-SEM General Inquiry',
+    body: 'Hi UM-SEM team,\n\n',
+  },
+];
+---
+
+<BaseLayout
+  title="Contact"
+  description="Get in touch with UM-SEM's Industrial Relations and leadership team for sponsorships, partnerships, media, or recruitment questions."
+>
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="eyebrow">Get in touch</span>
+      <h1>Let's build something <span>efficient together</span></h1>
+      <p class="lede">
+        Whether you'd like to sponsor our 2027 prototype, share engineering expertise, invite us
+        for an industrial visit, or ask about joining the team—we'd love to hear from you.
+      </p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap contact-grid">
+      <!-- Direct Contact Card -->
+      <div class="contact-card">
+        <div class="lbl">Official Email</div>
+        <div class="mail-row">
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <button type="button" class="btn sm" id="copyEmailBtn" data-email={site.email}>
+            Copy
+          </button>
+        </div>
+
+        <div class="lbl" style="margin-top: 22px">Follow UM-SEM</div>
+        <div class="soc-row">
+          <a href={site.socials.linkedin.url} target="_blank" rel="noopener noreferrer">
+            {site.socials.linkedin.label}
+          </a>
+          <a href={site.socials.instagram.url} target="_blank" rel="noopener noreferrer">
+            {site.socials.instagram.label}
+          </a>
+        </div>
+
+        <div class="location-box">
+          <div class="lbl">Workshop &amp; Campus Base</div>
+          <p>{site.location}</p>
+        </div>
+
+        <div class="join-box">
+          <b>Want to join the team?</b>
+          <p>{site.recruitment.nextIntakeNote}</p>
+          <a href="/join">View all 10 departments &amp; FAQ &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Quick Email Composer (no backend required) -->
+      <div class="composer-card">
+        <span class="eyebrow">Quick email templates</span>
+        <h2>Pick a topic to start an email</h2>
+        <p class="composer-note">
+          Choose what you're reaching out about to open a pre-filled draft in your email app—our
+          Industrial Relations team will reply directly.
+        </p>
+
+        <div class="topic-list">
+          {
+            topics.map((t) => {
+              const mailto = `mailto:${site.email}?subject=${encodeURIComponent(t.subject)}&body=${encodeURIComponent(t.body)}`;
+              return (
+                <a class="topic-btn" href={mailto} data-topic-id={t.id}>
+                  <div>
+                    <strong>{t.label}</strong>
+                    <span>Subject: {t.subject}</span>
+                  </div>
+                  <span class="arrow" aria-hidden="true">
+                    &rarr;
+                  </span>
+                </a>
+              );
+            })
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(24px, 4vw, 48px);
+    align-items: start;
+  }
+
+  .contact-card,
+  .composer-card {
+    background: var(--deep);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: clamp(22px, 3vw, 32px);
+  }
+
+  .lbl {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--y);
+    margin-bottom: 8px;
+  }
+
+  .mail-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mail-row a {
+    font-size: clamp(20px, 2.4vw, 28px);
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .mail-row a:hover {
+    color: var(--y);
+  }
+
+  .soc-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .soc-row a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+
+  .soc-row a:hover {
+    border-color: var(--y);
+    background: var(--card-hover);
+  }
+
+  .location-box,
+  .join-box {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+  }
+
+  .location-box p,
+  .join-box p {
+    margin: 4px 0 0;
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+
+  .join-box a {
+    display: inline-block;
+    margin-top: 10px;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+  }
+
+  .join-box a:hover {
+    text-decoration: underline;
+  }
+
+  .composer-note {
+    font-size: 15px;
+    color: var(--mute);
+    margin: 10px 0 22px;
+  }
+
+  .topic-list {
+    display: grid;
+    gap: 12px;
+  }
+
+  .topic-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    text-decoration: none;
+    color: var(--ink);
+    transition: border-color 0.15s, transform 0.15s, background-color 0.15s;
+  }
+
+  .topic-btn:hover,
+  .topic-btn.highlighted {
+    border-color: var(--y);
+    background: var(--card-hover);
+    transform: translateY(-2px);
+  }
+
+  .topic-btn strong {
+    display: block;
+    font-size: 16px;
+    color: var(--ink);
+  }
+
+  .topic-btn span {
+    display: block;
+    font-size: 13px;
+    color: var(--mute);
+    margin-top: 2px;
+  }
+
+  .topic-btn .arrow {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--y);
+    flex: none;
+  }
+
+  @media (max-width: 860px) {
+    .contact-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script>
+  const copyBtn = document.getElementById('copyEmailBtn') as HTMLButtonElement | null;
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      const email = copyBtn.dataset.email || 'umsem40@gmail.com';
+      try {
+        await navigator.clipboard.writeText(email);
+        copyBtn.textContent = 'Copied!';
+      } catch {
+        copyBtn.textContent = 'Select & copy';
+      }
+      setTimeout(() => {
+        copyBtn.textContent = 'Copy';
+      }, 2000);
+    });
+  }
+
+  // Highlight matching topic if linked via ?topic=sponsorship or ?topic=recruitment
+  const params = new URLSearchParams(window.location.search);
+  const topic = params.get('topic');
+  if (topic) {
+    const match = document.querySelector<HTMLElement>(`[data-topic-id="${CSS.escape(topic)}"]`);
+    if (match) match.classList.add('highlighted');
+  }
+</script>

@@ -1,0 +1,187 @@
+---
+import { milestones } from '../data/timeline';
+---
+
+<ol class="lap" data-lap-timeline>
+  {
+    milestones.map((m) => (
+      <li data-end={m.end}>
+        <div class="when">{m.when}</div>
+        <div class="what">{m.what}</div>
+        <span class="tag">We are here</span>
+        {m.isFinish && <div class="flag" aria-hidden="true" />}
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .lap {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: relative;
+  }
+
+  .lap::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 19px;
+    height: 6px;
+    border-radius: 3px;
+    background: #3c3c3c;
+  }
+
+  .lap li {
+    position: relative;
+    padding: 52px 16px 0 0;
+  }
+
+  .lap li::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #3c3c3c;
+    border: 4px solid var(--deep);
+    box-sizing: content-box;
+    margin-left: -4px;
+    margin-top: -4px;
+  }
+
+  .lap li.done::before {
+    background: var(--y);
+  }
+
+  .lap li.now::before {
+    background: var(--y);
+    box-shadow: 0 0 0 6px rgba(241, 201, 26, 0.25);
+  }
+
+  .lap li.done::after,
+  .lap li.now::after {
+    content: '';
+    position: absolute;
+    top: 19px;
+    left: 20px;
+    right: 0;
+    height: 6px;
+    background: var(--y);
+  }
+
+  .lap li.now::after {
+    right: 60%;
+  }
+
+  .lap li:last-child .flag {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    width: 40px;
+    height: 40px;
+    background: conic-gradient(#fff 25%, #111 0 50%, #fff 0 75%, #111 0) 0 0 / 13.3px 13.3px;
+    border-radius: 3px;
+  }
+
+  .lap .when {
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--y);
+  }
+
+  .lap .what {
+    font-size: 15px;
+    color: var(--ink);
+    margin-top: 4px;
+  }
+
+  .lap .tag {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    background: var(--y);
+    color: var(--deep);
+    border-radius: 4px;
+    padding: 2px 8px;
+  }
+
+  .lap li:not(.now) .tag {
+    display: none;
+  }
+
+  @media (max-width: 820px) {
+    .lap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lap::before {
+      left: 9px;
+      right: auto;
+      top: 0;
+      bottom: 0;
+      width: 6px;
+      height: auto;
+    }
+
+    .lap li {
+      padding: 0 0 28px 48px;
+    }
+
+    .lap li::before {
+      top: 2px;
+    }
+
+    .lap li.done::after,
+    .lap li.now::after {
+      left: 9px;
+      top: 0;
+      right: auto;
+      width: 6px;
+      height: 100%;
+    }
+
+    .lap li.now::after {
+      height: 30%;
+    }
+
+    .lap li:last-child .flag {
+      position: static;
+      margin-top: 8px;
+      width: 32px;
+      height: 32px;
+      background-size: 10.6px 10.6px;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLOListElement>('[data-lap-timeline]').forEach((lap) => {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const steps = [...lap.querySelectorAll<HTMLLIElement>('li')];
+    let cur = -1;
+
+    steps.forEach((li, i) => {
+      const endAttr = li.dataset.end;
+      if (!endAttr) return;
+      const [y, m, d] = endAttr.split('-').map(Number);
+      const end = new Date(y, m - 1, d);
+      if (today > end) {
+        li.classList.add('done');
+      } else if (cur < 0) {
+        cur = i;
+        li.classList.add('now');
+      }
+    });
+  });
+</script>

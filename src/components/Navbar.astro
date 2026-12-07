@@ -1,0 +1,319 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/img/logo.png';
+import { site } from '../data/site';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+function isActive(href: string) {
+  if (href === '/') return currentPath === '/';
+  return currentPath === href || currentPath.startsWith(`${href}/`);
+}
+---
+
+<header class="nav" id="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="/" aria-label="UM-SEM home">
+      <Image
+        src={logo}
+        alt="UM-SEM, Universiti Malaya Shell Eco-marathon Team"
+        width={120}
+        height={118}
+        loading="eager"
+      />
+      <span class="brand-text">
+        <b>UM-SEM</b>
+        <small>Universiti Malaya</small>
+      </span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      {
+        site.nav.map((item) => (
+          <a
+            href={item.href}
+            class:list={{ active: isActive(item.href) }}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="nav-right">
+      <a class="btn fill sm nav-cta" href="/sponsors">Partner with us</a>
+      <button
+        type="button"
+        class="nav-toggle"
+        id="navToggle"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobileDrawer"
+      >
+        <span class="bar"></span>
+        <span class="bar"></span>
+        <span class="bar"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mobile-drawer" id="mobileDrawer" hidden>
+    <nav class="mobile-links" aria-label="Mobile navigation">
+      <a href="/" class:list={{ active: isActive('/') }} aria-current={isActive('/') ? 'page' : undefined}>
+        Home
+      </a>
+      {
+        site.nav.map((item) => (
+          <a
+            href={item.href}
+            class:list={{ active: isActive(item.href) }}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+    <div class="mobile-actions">
+      <a class="btn fill" href="/sponsors">Partner with us</a>
+      <a class="btn ghost" href="/join">Join the team</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: rgba(25, 25, 25, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .nav-inner {
+    max-width: var(--max-w-wide);
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-height: var(--nav-h);
+    padding: 10px var(--gutter);
+  }
+
+  .brand {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .brand img {
+    height: 48px;
+    width: auto;
+  }
+
+  .brand-text {
+    display: grid;
+    line-height: 1;
+  }
+
+  .brand-text b {
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 24px;
+    letter-spacing: 0.01em;
+    color: var(--ink);
+  }
+
+  .brand-text small {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--mute);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+  }
+
+  .nav-links a {
+    position: relative;
+    flex: none;
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    transition: background-color 0.15s, color 0.15s;
+  }
+
+  .nav-links a:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--ink);
+  }
+
+  .nav-links a.active {
+    color: var(--y);
+    background: var(--y-dim);
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+  }
+
+  .nav-toggle {
+    display: none;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    cursor: pointer;
+    padding: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .nav-toggle .bar {
+    width: 20px;
+    height: 2px;
+    background: var(--ink);
+    border-radius: 2px;
+    transition: transform 0.2s, opacity 0.2s;
+  }
+
+  .nav-toggle[aria-expanded='true'] .bar:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .nav-toggle[aria-expanded='true'] .bar:nth-child(2) {
+    opacity: 0;
+  }
+
+  .nav-toggle[aria-expanded='true'] .bar:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  .mobile-drawer {
+    background: var(--deep);
+    border-top: 1px solid var(--line);
+    padding: 16px var(--gutter) 24px;
+  }
+
+  .mobile-links {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 18px;
+  }
+
+  .mobile-links a {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 16px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+  }
+
+  .mobile-links a:hover {
+    background: var(--card);
+  }
+
+  .mobile-links a.active {
+    background: var(--y-dim);
+    color: var(--y);
+  }
+
+  .mobile-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (max-width: 1020px) {
+    .nav-links,
+    .nav-cta {
+      display: none;
+    }
+
+    .nav-right {
+      margin-left: auto;
+    }
+
+    .nav-toggle {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .brand img {
+      height: 40px;
+    }
+
+    .brand-text small {
+      display: none;
+    }
+
+    .mobile-actions {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script>
+  const toggle = document.getElementById('navToggle');
+  const drawer = document.getElementById('mobileDrawer');
+
+  if (toggle && drawer) {
+    const closeMenu = () => {
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', 'Open menu');
+      drawer.hidden = true;
+    };
+
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') === 'true';
+      if (open) {
+        closeMenu();
+      } else {
+        toggle.setAttribute('aria-expanded', 'true');
+        toggle.setAttribute('aria-label', 'Close menu');
+        drawer.hidden = false;
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !drawer.hidden) {
+        closeMenu();
+        toggle.focus();
+      }
+    });
+
+    drawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeMenu);
+    });
+  }
+</script>
