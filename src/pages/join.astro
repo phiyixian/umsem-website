@@ -1,9 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Marquee from '../components/Marquee.astro';
+import CtaBand from '../components/CtaBand.astro';
 import { site } from '../data/site';
 import { technicalDepartments, adminDepartments } from '../data/departments';
 
 const allDepartments = [...technicalDepartments, ...adminDepartments];
+const { recruitment } = site;
 
 const perks = [
   {
@@ -35,119 +39,168 @@ const faqs = [
   },
   {
     q: 'When does recruitment open?',
-    a: 'We typically open recruitment ahead of a new build cycle. Follow @umsem2026 on Instagram for official intake announcements, briefing dates, and interview slots.',
+    a: `We typically open recruitment ahead of a new build cycle. Follow ${site.socials.instagram.handle} on Instagram for official intake announcements, briefing dates, and interview slots.`,
   },
   {
     q: 'What is the weekly time commitment?',
     a: 'Commitment varies across the academic calendar—lighter during exam periods and more hands-on during design reviews, fabrication sprints, and pre-competition testing.',
   },
 ];
+
+const closingCards =
+  recruitment.open && recruitment.applyUrl
+    ? [
+        {
+          href: recruitment.applyUrl,
+          kicker: 'Intake open',
+          title: 'Apply now',
+          cursor: 'Apply',
+          external: true,
+        },
+        {
+          href: '/contact?topic=recruitment',
+          kicker: 'Not sure yet?',
+          title: 'Ask us anything',
+          cursor: 'Ask',
+        },
+      ]
+    : [
+        {
+          href: site.socials.instagram.url,
+          kicker: 'Next intake',
+          title: `Follow ${site.socials.instagram.handle}`,
+          cursor: 'Follow',
+          external: true,
+        },
+        {
+          href: '/contact?topic=recruitment',
+          kicker: 'Not sure yet?',
+          title: 'Ask us anything',
+          cursor: 'Ask',
+        },
+      ];
 ---
 
 <BaseLayout
   title="Join Us"
   description="Explore all 10 technical and admin departments in UM-SEM and learn how Universiti Malaya students can join our next recruitment intake."
 >
-  <section class="page-hero">
-    <div class="wrap">
-      <span class="eyebrow">Student Recruitment</span>
-      <h1>Build the next <span>UM-SEM car</span> with us</h1>
-      <p class="lede">
-        Whether you love CAD and soldering irons or sponsorships, photography, and web engineering,
-        there is a place for you on the Universiti Malaya Shell Eco-marathon team.
-      </p>
+  <PageHero
+    word="JOIN"
+    index="06"
+    lede="Whether you love CAD and soldering irons or sponsorships, photography and web engineering, there is a place for you on the Universiti Malaya Shell Eco-marathon team."
+  >
+    <Fragment slot="title">Build the next <span><span class="nowrap">UM-SEM</span> car</span> with us.</Fragment>
 
-      <!-- Config-driven Recruitment Status Banner -->
-      <div class:list={['status-banner', { open: site.recruitment.open }]}>
+    <!-- Config-driven recruitment status -->
+    <div class:list={['status', { open: recruitment.open }]} data-intro>
+      <div class="status-copy">
+        <span class="status-light" aria-hidden="true"></span>
         <div>
-          <span class:list={['pill', { neutral: !site.recruitment.open }]}>
-            {site.recruitment.open ? 'Intake Open' : 'Intake Closed'} · {site.recruitment.intakeLabel}
-          </span>
+          <b>{recruitment.open ? 'Intake open' : 'Intake closed'} · {recruitment.intakeLabel}</b>
           <p>
             {
-              site.recruitment.open
-                ? 'Applications are currently open! Pick a department below and apply today.'
-                : site.recruitment.nextIntakeNote
+              recruitment.open
+                ? 'Applications are open! Pick a department below and apply today.'
+                : recruitment.nextIntakeNote
             }
           </p>
         </div>
-        <div class="status-actions">
-          {
-            site.recruitment.open && site.recruitment.applyUrl ? (
-              <a class="btn fill" href={site.recruitment.applyUrl} target="_blank" rel="noopener noreferrer">
-                Apply now
-              </a>
-            ) : (
-              <>
-                <a
-                  class="btn fill"
-                  href={site.socials.instagram.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Follow {site.socials.instagram.handle}
-                </a>
-                <a
-                  class="btn ghost"
-                  href={`mailto:${site.email}?subject=UM-SEM%20Next%20Intake%20Interest`}
-                >
-                  Register interest by email
-                </a>
-              </>
-            )
-          }
-        </div>
       </div>
-    </div>
-  </section>
-
-  <!-- Why Join -->
-  <section class="band">
-    <div class="wrap">
-      <span class="eyebrow">Why join UM-SEM</span>
-      <h2 style="margin-bottom: 26px">What you'll gain on the team</h2>
-      <div class="perks">
+      <div class="status-actions">
         {
-          perks.map((p) => (
-            <article class="perk-card">
-              <h3>{p.title}</h3>
-              <p>{p.body}</p>
-            </article>
-          ))
+          recruitment.open && recruitment.applyUrl ? (
+            <a
+              class="btn fill"
+              href={recruitment.applyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-magnetic="0.3"
+            >
+              Apply now
+            </a>
+          ) : (
+            <>
+              <a
+                class="btn fill"
+                href={site.socials.instagram.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-magnetic="0.3"
+              >
+                Follow {site.socials.instagram.handle}
+              </a>
+              <a
+                class="btn ghost"
+                href={`mailto:${site.email}?subject=UM-SEM%20Next%20Intake%20Interest`}
+                data-magnetic="0.3"
+              >
+                Register interest
+              </a>
+            </>
+          )
         }
       </div>
     </div>
-  </section>
+  </PageHero>
 
-  <!-- All 10 Departments Explorer -->
-  <section class="band deep" id="departments">
-    <div class="wrap" data-dept-filter>
+  <!-- ============ WHY JOIN ============ -->
+  <section class="band">
+    <div class="wrap">
       <div class="section-head">
         <div>
-          <span class="eyebrow">Find your fit</span>
-          <h2>All 10 Departments</h2>
+          <h2 class="display" data-split>What you'll <span>gain</span></h2>
+        </div>
+      </div>
+      <ol class="rows" data-reveal-stagger>
+        {
+          perks.map((p, i) => (
+            <li class="row-item">
+              <span class="row-num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{p.title}</h3>
+              <div class="row-body">
+                <p>{p.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <Marquee words={allDepartments.map((d) => d.name)} variant="yellow" speed={0.8} label="All departments" />
+
+  <!-- ============ DEPARTMENTS ============ -->
+  <section class="band deep" id="departments">
+    <div class="wrap-wide" data-dept-filter>
+      <div class="section-head">
+        <div>
+          <h2 class="display" data-split>All {allDepartments.length} <span>departments</span></h2>
         </div>
 
-        <div class="dept-tabs" role="tablist" aria-label="Filter departments">
-          <button type="button" class="d-tab active" data-track="All" role="tab" aria-selected="true">
-            All (10)
+        <div class="chip-tabs" role="tablist" aria-label="Filter departments" data-reveal>
+          <button type="button" class="chip-tab active" data-track="All" role="tab" aria-selected="true">
+            All ({allDepartments.length})
           </button>
-          <button type="button" class="d-tab" data-track="Technical" role="tab" aria-selected="false">
-            Technical (6)
+          <button type="button" class="chip-tab" data-track="Technical" role="tab" aria-selected="false">
+            Technical ({technicalDepartments.length})
           </button>
-          <button type="button" class="d-tab" data-track="Admin" role="tab" aria-selected="false">
-            Admin (4)
+          <button type="button" class="chip-tab" data-track="Admin" role="tab" aria-selected="false">
+            Admin ({adminDepartments.length})
           </button>
         </div>
       </div>
 
-      <div class="dept-grid">
+      <div class="dept-grid" data-reveal-stagger>
         {
-          allDepartments.map((d) => (
+          allDepartments.map((d, i) => (
             <article class="dept-item" data-dept-track={d.track}>
               <div class="dept-top">
-                <span class="dept-track">{d.track}</span>
-                <span class="dept-grp">{d.group}</span>
+                <span class="dept-num">{String(i + 1).padStart(2, '0')}</span>
+                <span class="dept-tags">
+                  <span class="dept-track">{d.track}</span>
+                  <span class="dept-grp">{d.group}</span>
+                </span>
               </div>
               <h3>{d.name}</h3>
               <p>{d.summary}</p>
@@ -163,26 +216,29 @@ const faqs = [
     </div>
   </section>
 
-  <!-- FAQ -->
+  <!-- ============ FAQ ============ -->
   <section class="band">
-    <div class="wrap faq-wrap">
-      <div>
-        <span class="eyebrow">Questions</span>
-        <h2>Recruitment FAQ</h2>
-        <p class="lede" style="margin-top: 12px">
+    <div class="wrap-wide faq-wrap">
+      <div class="faq-head">
+        <h2 class="display" data-split>Recruitment <span>FAQ</span></h2>
+        <p class="lede" data-reveal>
           Still unsure which department matches your skills? Drop us a message and we'll help you
           find the right fit.
         </p>
-        <div style="margin-top: 20px">
-          <a class="btn ghost" href="/contact?topic=recruitment">Ask a question</a>
+        <div data-reveal>
+          <a class="btn ghost" href="/contact?topic=recruitment" data-magnetic="0.3">Ask a question</a>
         </div>
       </div>
 
-      <div class="faq-list">
+      <div class="faq-list" data-reveal-stagger>
         {
-          faqs.map((item) => (
+          faqs.map((item, i) => (
             <details class="faq-item">
-              <summary>{item.q}</summary>
+              <summary>
+                <span class="faq-num">{String(i + 1).padStart(2, '0')}</span>
+                <span class="faq-q">{item.q}</span>
+                <i aria-hidden="true" />
+              </summary>
               <p>{item.a}</p>
             </details>
           ))
@@ -190,15 +246,19 @@ const faqs = [
       </div>
     </div>
   </section>
+
+  <CtaBand cards={closingCards}>
+    Your seat in <span>the workshop.</span>
+  </CtaBand>
 </BaseLayout>
 
 <style>
-  .status-banner {
-    margin-top: 12px;
-    background: var(--card);
+  /* Status */
+  .status {
+    margin-top: 8px;
     border: 1px solid var(--line);
-    border-left: 4px solid var(--y);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
+    background: rgba(255, 255, 255, 0.03);
     padding: 20px 22px;
     display: flex;
     flex-wrap: wrap;
@@ -207,13 +267,48 @@ const faqs = [
     gap: 18px;
   }
 
-  .status-banner.open {
+  .status.open {
     border-color: var(--y);
     background: rgba(241, 201, 26, 0.08);
   }
 
-  .status-banner p {
-    margin: 10px 0 0;
+  .status-copy {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .status-light {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: #8a8a85;
+  }
+
+  .status.open .status-light {
+    background: #3ddc84;
+    box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.6);
+    animation: live 1.8s ease-out infinite;
+  }
+
+  @keyframes live {
+    to {
+      box-shadow: 0 0 0 12px rgba(61, 220, 132, 0);
+    }
+  }
+
+  .status b {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--y);
+  }
+
+  .status p {
+    margin: 4px 0 0;
     color: var(--ink-soft);
     font-size: 15px;
   }
@@ -224,59 +319,7 @@ const faqs = [
     gap: 10px;
   }
 
-  .perks {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-  }
-
-  .perk-card {
-    background: var(--card);
-    border-top: 4px solid var(--y);
-    border-radius: 0 0 var(--radius-md) var(--radius-md);
-    padding: 20px;
-  }
-
-  .perk-card h3 {
-    font-size: 23px;
-    margin-bottom: 8px;
-  }
-
-  .perk-card p {
-    margin: 0;
-    font-size: 15px;
-    color: var(--ink-soft);
-  }
-
-  .dept-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .d-tab {
-    min-height: 38px;
-    padding: 0 16px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--card);
-    color: var(--ink-soft);
-    font: 600 14px var(--body);
-    cursor: pointer;
-  }
-
-  .d-tab:hover {
-    border-color: var(--y);
-    color: var(--ink);
-  }
-
-  .d-tab.active {
-    background: var(--y);
-    border-color: var(--y);
-    color: var(--deep);
-    font-weight: 700;
-  }
-
+  /* Departments */
   .dept-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -286,8 +329,13 @@ const faqs = [
   .dept-item {
     background: var(--bg);
     border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    padding: 22px;
+    border-radius: var(--radius-lg);
+    padding: clamp(22px, 2.4vw, 30px);
+    transition: border-color 0.3s;
+  }
+
+  .dept-item:hover {
+    border-color: rgba(241, 201, 26, 0.55);
   }
 
   .dept-item[hidden] {
@@ -296,9 +344,32 @@ const faqs = [
 
   .dept-top {
     display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .dept-num {
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: clamp(48px, 4.4vw, 70px);
+    line-height: 0.8;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--y);
+    transition: color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .dept-item:hover .dept-num {
+    color: var(--y);
+  }
+
+  .dept-tags {
+    display: flex;
+    flex-wrap: wrap;
     gap: 8px;
-    align-items: center;
-    margin-bottom: 8px;
+    justify-content: flex-end;
   }
 
   .dept-track {
@@ -308,112 +379,170 @@ const faqs = [
     letter-spacing: 0.05em;
     background: var(--y-dim);
     color: var(--y);
-    padding: 2px 8px;
-    border-radius: 4px;
+    padding: 3px 10px;
+    border-radius: 999px;
   }
 
   .dept-grp {
     font-size: 12px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     color: var(--mute);
+    border: 1px solid var(--line);
+    padding: 2px 10px;
+    border-radius: 999px;
   }
 
   .dept-item h3 {
-    margin-bottom: 6px;
+    font-size: clamp(28px, 2.6vw, 38px);
+    margin-bottom: 8px;
   }
 
   .dept-item p {
-    font-size: 14px;
-    color: var(--mute);
-    margin-bottom: 12px;
+    font-size: 15px;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
   }
 
   .dept-item ul {
     margin: 0;
     padding-left: 18px;
     font-size: 15px;
-    color: var(--ink-soft);
+    color: var(--mute);
   }
 
   .dept-item li {
     margin: 3px 0;
   }
 
+  /* FAQ */
   .faq-wrap {
     display: grid;
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    gap: clamp(28px, 5vw, 60px);
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(28px, 5vw, 80px);
     align-items: start;
   }
 
-  .faq-list {
+  .faq-head {
+    position: sticky;
+    top: calc(var(--nav-h) + 30px);
     display: grid;
-    gap: 12px;
+    gap: 16px;
+    justify-items: start;
+  }
+
+  .faq-head .lede {
+    margin: 0;
+  }
+
+  .faq-list {
+    border-top: 1px solid var(--line);
   }
 
   .faq-item {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    padding: 16px 20px;
+    border-bottom: 1px solid var(--line);
   }
 
   .faq-item summary {
-    font-weight: 700;
-    font-size: 16px;
-    cursor: pointer;
     list-style: none;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 28px;
     gap: 14px;
+    align-items: center;
+    padding: 26px 0;
   }
 
   .faq-item summary::-webkit-details-marker {
     display: none;
   }
 
-  .faq-item summary::after {
-    content: '+';
+  .faq-num {
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
     font-size: 22px;
-    line-height: 1;
     color: var(--y);
-    flex: none;
   }
 
-  .faq-item[open] summary::after {
-    content: '−';
+  .faq-q {
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: clamp(22px, 2.2vw, 32px);
+    line-height: 1.05;
+    transition: color 0.25s;
+  }
+
+  .faq-item summary:hover .faq-q {
+    color: var(--y);
+  }
+
+  /* Plus that rotates into a minus */
+  .faq-item summary i {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    justify-self: end;
+  }
+
+  .faq-item summary i::before,
+  .faq-item summary i::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--y);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .faq-item summary i::after {
+    transform: rotate(90deg);
+  }
+
+  .faq-item[open] summary i::after {
+    transform: rotate(0deg);
   }
 
   .faq-item p {
-    margin: 12px 0 0;
-    font-size: 15px;
+    margin: 0 0 26px 62px;
+    font-size: 16px;
     color: var(--ink-soft);
+    max-width: 60ch;
   }
 
   @media (max-width: 960px) {
-    .perks {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     .faq-wrap {
       grid-template-columns: minmax(0, 1fr);
     }
+
+    .faq-head {
+      position: static;
+    }
   }
 
-  @media (max-width: 640px) {
-    .perks,
+  @media (max-width: 680px) {
     .dept-grid {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .faq-item summary {
+      grid-template-columns: 36px minmax(0, 1fr) 22px;
+    }
+
+    .faq-item p {
+      margin-left: 50px;
     }
   }
 </style>
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-dept-filter]').forEach((root) => {
-    const tabs = [...root.querySelectorAll<HTMLButtonElement>('.d-tab')];
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('.chip-tab')];
     const cards = [...root.querySelectorAll<HTMLElement>('[data-dept-track]')];
 
     tabs.forEach((btn) => {

@@ -56,6 +56,19 @@ All club content is separated from page layouts:
 
 ---
 
+## Motion & Page Design
+
+Every page uses the same motion layer (smooth scroll, scroll reveals, custom cursor, and a yellow page-transition curtain between pages). It is switched on in `BaseLayout` and respects the visitor's *reduced motion* setting.
+
+- **Animate content with data attributes**, no extra JavaScript needed. The full list is at the top of `src/scripts/motion.ts`. The most useful ones: `data-split` (big headings), `data-reveal` / `data-reveal-stagger` (blocks and card grids), `data-clip` (photos), `data-count="89.1"` (numbers).
+- **Shared building blocks** in `src/components/`:
+  - `PageHero` — the big header at the top of every subpage
+  - `Marquee` — scrolling word band (`yellow`, `outline` or `dark`)
+  - `CtaBand` — the closing "Let's go further, together" section
+- Add `data-no-transition` to a link to skip the page-transition curtain.
+
+---
+
 ## Deploy on Vercel
 
 1. Push your branch / merge to `main` on GitHub.

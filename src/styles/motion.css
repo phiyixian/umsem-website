@@ -9,12 +9,24 @@
 .motion [data-hero-title],
 .motion [data-hero-fade],
 .motion [data-hero-pit],
-.motion [data-hero-word] {
+.motion [data-hero-word],
+.motion [data-page-hero] [data-intro],
+.motion [data-page-hero] [data-intro-title],
+.motion [data-page-hero] [data-intro-word] {
   visibility: hidden;
 }
 
 .split-line {
   padding-bottom: 0.04em;
+}
+
+/* SplitText wraps each line in a mask with overflow: clip. Our display type uses a very tight
+   line-height and is italic, so descenders (g, p, y, j) and the slanted right edge stick out of
+   the line box. Give the mask room below and to the right, and cancel it with negative margins
+   so line spacing is unchanged. */
+.split-line-mask {
+  padding: 0 0.14em 0.24em 0;
+  margin: 0 -0.14em -0.24em 0;
 }
 
 /* Magnetic elements: GSAP owns transform, so drop the CSS hover lift */
@@ -201,4 +213,72 @@ html.has-cursor * {
   display: inline-flex;
   align-items: center;
   flex: none;
+}
+
+/* ---------- Page transition curtain ---------- */
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  display: none;
+  background: var(--y);
+  color: var(--deep);
+  pointer-events: none;
+}
+
+.motion .page-curtain {
+  display: block;
+  visibility: hidden;
+  transform: translateY(100%);
+}
+
+/* Set in <head> before first paint when we arrive through a transition */
+.motion.is-arriving .page-curtain {
+  visibility: visible;
+  transform: none;
+}
+
+.page-curtain::before,
+.page-curtain::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 14px;
+  background: conic-gradient(#fff 25%, #1d1d1d 0 50%, #fff 0 75%, #1d1d1d 0) 0 0 / 14px 14px;
+}
+
+.page-curtain::before {
+  top: -14px;
+}
+
+.page-curtain::after {
+  bottom: -14px;
+}
+
+.curtain-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(20px, 4vw, 44px) var(--gutter);
+}
+
+.curtain-brand {
+  font-family: var(--disp);
+  font-style: italic;
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: 0.01em;
+}
+
+.curtain-label {
+  font-family: var(--disp);
+  font-style: italic;
+  font-weight: 800;
+  font-size: clamp(64px, 13vw, 220px);
+  line-height: 0.85;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
 }

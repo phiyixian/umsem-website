@@ -2,168 +2,199 @@
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
 import GalleryLightbox from '../../components/GalleryLightbox.astro';
 
 const updates = (await getCollection('updates')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 );
+const [featured, ...rest] = updates;
 
-function formatDate(d: Date) {
-  return d.toLocaleDateString('en-MY', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
-}
+const formatDate = (d: Date) =>
+  d.toLocaleDateString('en-MY', { day: '2-digit', month: 'short', year: 'numeric' });
 ---
 
 <BaseLayout
   title="Updates & Gallery"
   description="Follow UM-SEM's workshop progress, industrial visits, UM-SEM Racer events, and explore our full photo gallery."
 >
-  <section class="page-hero">
-    <div class="wrap">
-      <span class="eyebrow">Workshop Devlog &amp; Media</span>
-      <h1>From the workshop <span>and beyond</span></h1>
-      <p class="lede">
-        Progress notes from our 2027 prototype build, industrial visits, campus outreach, and our
-        photo archive.
-      </p>
-      <div class="actions">
-        <a class="btn fill" href="#gallery">Jump to photo gallery</a>
-      </div>
-    </div>
-  </section>
+  <PageHero
+    word="LOG"
+    index="05"
+    lede="Progress notes from our 2027 prototype build, industrial visits, campus outreach and our photo archive."
+  >
+    <Fragment slot="title">From the workshop <span>and beyond.</span></Fragment>
+    <Fragment slot="actions">
+      <a class="btn fill" href="#gallery" data-magnetic="0.3">Jump to the gallery</a>
+    </Fragment>
+  </PageHero>
 
-  <!-- Updates / Articles -->
-  <section class="band">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow">Build log &amp; events</span>
-          <h2>Club Updates</h2>
+  <!-- ============ FEATURED ============ -->
+  {
+    featured && (
+      <section class="band">
+        <div class="wrap-wide">
+          <a class="feature" href={`/updates/${featured.id}`} data-cursor="Read">
+            <div class="feature-media" data-clip data-clip-radius="18px">
+              <div class="feature-zoom">
+                <Image
+                  src={featured.data.cover}
+                  alt={featured.data.coverAlt}
+                  width={1400}
+                  loading="eager"
+                />
+              </div>
+            </div>
+            <div class="feature-body">
+              <div class="feature-meta" data-reveal>
+                <span class="pill">{featured.data.category}</span>
+                <time datetime={featured.data.date.toISOString()}>
+                  {formatDate(featured.data.date)}
+                </time>
+              </div>
+              <h2 class="feature-title" data-split>
+                {featured.data.title}
+              </h2>
+              <p data-reveal>{featured.data.excerpt}</p>
+              <span class="text-link" data-reveal>
+                Read the story
+              </span>
+            </div>
+          </a>
         </div>
-        <p class="lede">Stories and engineering milestones from the 2026/27 season.</p>
-      </div>
+      </section>
+    )
+  }
 
-      <div class="posts-grid">
-        {
-          updates.map((post) => (
-            <a class="post-card" href={`/updates/${post.id}`}>
-              <div class="post-thumb">
-                <Image src={post.data.cover} alt={post.data.coverAlt} width={720} loading="lazy" />
-                <span class="post-cat">{post.data.category}</span>
-              </div>
-              <div class="post-body">
-                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-                <h3>{post.data.title}</h3>
-                <p>{post.data.excerpt}</p>
-                <span class="read-more">Read update &rarr;</span>
-              </div>
-            </a>
-          ))
-        }
-      </div>
-    </div>
-  </section>
+  <!-- ============ ALL UPDATES (HOVER LIST) ============ -->
+  {
+    rest.length > 0 && (
+      <section class="band more" data-hover-list>
+        <div class="wrap-wide">
+          <div class="section-head">
+            <div>
+              <h2 class="display" data-split>
+                More <span>updates</span>
+              </h2>
+            </div>
+            <p class="lede" data-reveal>
+              Stories and engineering milestones from the 2026/27 season.
+            </p>
+          </div>
 
-  <!-- Full Filterable Photo Gallery -->
+          <ul class="u-list" data-reveal-stagger>
+            {rest.map((post) => (
+              <li>
+                <a class="u-row" href={`/updates/${post.id}`} data-hover-row data-cursor="Read">
+                  <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                  <span class="u-title">{post.data.title}</span>
+                  <span class="u-cat">{post.data.category}</span>
+                  <span class="u-arrow" aria-hidden="true">
+                    &rarr;
+                  </span>
+                  <Image class="u-thumb" src={post.data.cover} alt="" width={240} loading="lazy" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="hover-media" data-hover-media aria-hidden="true">
+          {rest.map((post) => (
+            <Image data-hover-img src={post.data.cover} alt="" width={520} loading="lazy" />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <!-- ============ GALLERY ============ -->
   <section class="band deep" id="gallery">
-    <div class="wrap">
+    <div class="wrap-wide">
       <div class="section-head">
         <div>
-          <span class="eyebrow">Moments</span>
-          <h2>Photo Gallery</h2>
+          <h2 class="display" data-split>Photo <span>gallery</span></h2>
         </div>
-        <p class="lede">Click any photo to view fullscreen. Use arrow keys or Escape to navigate.</p>
+        <p class="lede" data-reveal>
+          Click any photo to view it fullscreen. Use the arrow keys to browse and Escape to close.
+        </p>
       </div>
-      <GalleryLightbox />
+      <div data-reveal>
+        <GalleryLightbox />
+      </div>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .posts-grid {
+  .feature {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-  }
-
-  .post-card {
-    background: var(--card);
-    border: 1px solid var(--line-soft);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    text-decoration: none;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 60px);
+    align-items: end;
     color: var(--ink);
-    display: flex;
-    flex-direction: column;
-    transition: transform 0.18s ease, border-color 0.18s ease;
+    text-decoration: none;
+    margin-top: 8px;
   }
 
-  .post-card:hover {
-    transform: translateY(-3px);
-    border-color: var(--y);
-  }
-
-  .post-thumb {
-    position: relative;
+  .feature-media {
     overflow: hidden;
+    border-radius: 18px;
   }
 
-  .post-thumb img {
+  .feature-media img {
     width: 100%;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 11;
     object-fit: cover;
   }
 
-  .post-cat {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    background: rgba(21, 21, 21, 0.85);
-    color: var(--y);
-    font-size: 12px;
-    font-weight: 700;
-    padding: 3px 10px;
-    border-radius: 999px;
+  /* Hover zoom lives on a wrapper: GSAP owns the image's own transform */
+  .feature-zoom {
+    transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .post-body {
-    padding: 20px 22px 22px;
+  .feature:hover .feature-zoom {
+    transform: scale(1.04);
+  }
+
+  .feature-body {
+    display: grid;
+    gap: 18px;
+    justify-items: start;
+  }
+
+  .feature-meta {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
-    flex: 1;
-  }
-
-  .post-body time {
-    font-size: 13px;
-    color: var(--mute);
-    font-weight: 600;
-  }
-
-  .post-body h3 {
-    font-size: 28px;
-    line-height: 1.06;
-  }
-
-  .post-body p {
-    font-size: 15px;
-    color: var(--ink-soft);
-    margin: 0;
-  }
-
-  .read-more {
-    margin-top: auto;
-    padding-top: 10px;
-    font-weight: 700;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
     font-size: 14px;
+    font-weight: 600;
+    color: var(--mute);
+  }
+
+  .feature-title {
+    font-size: clamp(38px, 4.6vw, 72px);
+    line-height: 0.94;
+    transition: color 0.3s;
+  }
+
+  .feature:hover .feature-title {
     color: var(--y);
   }
 
-  @media (max-width: 760px) {
-    .posts-grid {
+  .feature-body p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 17px;
+  }
+
+  .more {
+    padding-top: 0;
+  }
+
+  @media (max-width: 860px) {
+    .feature {
       grid-template-columns: minmax(0, 1fr);
     }
   }

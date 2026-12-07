@@ -1,51 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
 ---
 
 <BaseLayout title="Page Not Found" description="The page you were looking for is off the track.">
-  <section class="band not-found">
-    <div class="wrap nf-box">
-      <span class="pill">Error 404</span>
-      <h1>Off track — <span>page not found</span></h1>
-      <p class="lede">
-        The link you followed doesn't exist on our 2027 circuit. Head back to the pit lane below.
-      </p>
-      <div class="nf-actions">
-        <a class="btn fill" href="/">Back to Home</a>
-        <a class="btn ghost" href="/car">Explore the Car</a>
-        <a class="btn ghost" href="/sponsors">Partner With Us</a>
-      </div>
-    </div>
-  </section>
+  <PageHero
+    word="404"
+    lede="The link you followed doesn't exist on our 2027 circuit. Head back to the pit lane."
+  >
+    <Fragment slot="title">Off track. <span>Page not found.</span></Fragment>
+    <Fragment slot="actions">
+      <a class="btn fill" href="/" data-magnetic="0.3">Back to home</a>
+      <a class="btn ghost" href="/car" data-magnetic="0.3">Explore the car</a>
+      <a class="btn ghost" href="/sponsors" data-magnetic="0.3">Partner with us</a>
+    </Fragment>
+  </PageHero>
 </BaseLayout>
-
-<style>
-  .not-found {
-    min-height: 58vh;
-    display: grid;
-    place-items: center;
-  }
-
-  .nf-box {
-    text-align: center;
-    display: grid;
-    justify-items: center;
-    gap: 14px;
-  }
-
-  .nf-box h1 span {
-    color: var(--y);
-  }
-
-  .nf-box .lede {
-    margin: 0;
-  }
-
-  .nf-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-    margin-top: 10px;
-  }
-</style>

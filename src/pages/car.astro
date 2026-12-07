@@ -1,70 +1,108 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Marquee from '../components/Marquee.astro';
+import CtaBand from '../components/CtaBand.astro';
 import { technicalDepartments, prototypeSpecs } from '../data/departments';
 import deptA from '../assets/img/dept-a.jpg';
 import deptB from '../assets/img/dept-b.jpg';
 import deptC from '../assets/img/dept-c.jpg';
 import wsWide from '../assets/img/ws-wide.jpg';
+
+const crew = [
+  {
+    img: deptA,
+    alt: 'Chassis and Body, Steering and Brakes, and Data and Telemetry teams',
+    caption: 'Chassis & Body, Steering & Brakes, and Data & Telemetry',
+    speed: '0.08',
+  },
+  {
+    img: deptB,
+    alt: 'UM-SEM technical team in the workshop, including Energy and Power',
+    caption: 'Energy & Power and technical workshop crew',
+    speed: '0.22',
+  },
+  {
+    img: deptC,
+    alt: 'Motor Control and Circuitry team',
+    caption: 'Motor Control & Circuitry team',
+    speed: '0.12',
+  },
+];
 ---
 
 <BaseLayout
   title="The Car & Engineering"
   description="Inside UM-SEM's 2027 battery-electric Shell Eco-marathon prototype and the six technical departments designing, wiring, and testing every system."
 >
-  <section class="page-hero">
-    <div class="wrap">
-      <span class="eyebrow">2027 Battery-Electric Prototype</span>
-      <h1>Six departments, <span>one ultra-efficient car</span></h1>
-      <p class="lede">
-        Every system on our Shell Eco-marathon prototype has a dedicated student engineering
-        department behind it—from composite aero body and custom steering to BMS, VCU, and live
-        telemetry.
-      </p>
-      <div class="actions">
-        <a class="btn fill" href="/sponsors">Sponsor a subsystem</a>
-        <a class="btn ghost" href="#departments">See all 6 departments</a>
+  <PageHero
+    word="2027"
+    index="02"
+    lede="Every system on our Shell Eco-marathon prototype has a dedicated student engineering department behind it, from the composite aero body and custom steering to the BMS, VCU and live telemetry."
+  >
+    <Fragment slot="title">Six departments, <span>one ultra-efficient car.</span></Fragment>
+    <Fragment slot="actions">
+      <a class="btn fill" href="/sponsors" data-magnetic="0.3">Sponsor a subsystem</a>
+      <a class="btn ghost" href="#departments" data-magnetic="0.3">See all 6 departments</a>
+    </Fragment>
+  </PageHero>
+
+  <!-- ============ LAB PHOTO ============ -->
+  <section class="lab">
+    <div class="bleed-photo" data-clip data-clip-radius="0px">
+      <Image
+        src={wsWide}
+        alt="UM-SEM team working in the chassis dynamometer test lab"
+        width={1800}
+        loading="eager"
+      />
+      <div class="shade" aria-hidden="true"></div>
+    </div>
+    <div class="bleed-caption">
+      <div class="wrap-wide lab-cap">
+        <span class="pill">Testing</span>
+        <p>Hands-on testing and calibration in Universiti Malaya's chassis dynamometer lab.</p>
       </div>
     </div>
   </section>
 
-  <!-- Prototype overview + spec cards -->
+  <!-- ============ ARCHITECTURE ============ -->
   <section class="band">
     <div class="wrap">
-      <div class="car-overview">
-        <div>
-          <span class="eyebrow">Vehicle architecture</span>
-          <h2>Built from the ground up for maximum km/kWh</h2>
-          <p style="margin-top: 16px">
-            Unlike conventional motorsport, Shell Eco-marathon Prototype class strips away every
-            unnecessary gram and watt of drag. Our 2027 battery-electric car combines a low-drag
-            aerodynamic shell, minimal rolling resistance, a custom-tuned electric powertrain, and
-            data-driven race pacing.
-          </p>
-          <p class="spec-note">
-            Final homologated specifications (curb mass, motor output, pack capacity) will be
-            published here once final assembly and dynamometer testing conclude.
-          </p>
-        </div>
-
-        <figure class="lab-photo">
-          <Image
-            src={wsWide}
-            alt="UM-SEM team working in the chassis dynamometer test lab"
-            width={900}
-            loading="eager"
-          />
-          <figcaption>Hands-on testing and calibration in Universiti Malaya's chassis dynamometer lab.</figcaption>
-        </figure>
+      <p class="statement" data-scrub-words>
+        Built from the ground up for <span class="hl">maximum km/kWh.</span> Every unnecessary gram
+        and every watt of drag, <span class="hl">gone.</span>
+      </p>
+      <div class="arch-grid">
+        <p class="lede" data-reveal>
+          Unlike conventional motorsport, the Shell Eco-marathon Prototype class rewards efficiency,
+          not speed. Our 2027 battery-electric car combines a low-drag aerodynamic shell, minimal
+          rolling resistance, a custom-tuned electric powertrain and data-driven race pacing.
+        </p>
+        <p class="spec-note" data-reveal data-delay="0.1">
+          Final homologated specifications (curb mass, motor output, pack capacity) will be
+          published here once final assembly and dynamometer testing conclude.
+        </p>
       </div>
+    </div>
+  </section>
 
-      <div class="spec-grid">
+  <!-- ============ SPEC SHEET ============ -->
+  <section class="band deep">
+    <div class="wrap-wide">
+      <div class="section-head">
+        <div>
+          <h2 class="display" data-split>The <span>numbers</span> so far</h2>
+        </div>
+      </div>
+      <div class="specs" data-reveal-stagger>
         {
           prototypeSpecs.map((spec) => (
-            <div class="spec-card">
-              <div class="spec-label">{spec.label}</div>
-              <div class="spec-val">{spec.value}</div>
-              <div class="spec-sub">{spec.note}</div>
+            <div class="spec">
+              <span class="spec-label">{spec.label}</span>
+              <b class="spec-val">{spec.value}</b>
+              <span class="spec-sub">{spec.note}</span>
             </div>
           ))
         }
@@ -72,154 +110,167 @@ import wsWide from '../assets/img/ws-wide.jpg';
     </div>
   </section>
 
-  <!-- Six Technical Departments -->
-  <section class="band deep" id="departments">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow">Technical breakdown</span>
-          <h2>What each department owns</h2>
-        </div>
-        <p class="lede">Mechanical, electrical, and on-track strategy working as one integrated vehicle.</p>
+  <Marquee
+    words={technicalDepartments.map((d) => d.name)}
+    variant="yellow"
+    label="Technical departments"
+  />
+
+  <!-- ============ DEPARTMENTS ============ -->
+  <section class="band" id="departments">
+    <div class="wrap-wide depts-grid">
+      <div class="depts-head">
+        <h2 class="display" data-split>What each department <span>owns</span></h2>
+        <p class="lede" data-reveal>
+          Mechanical, electrical and on-track strategy working as one integrated vehicle.
+        </p>
       </div>
 
       <div class="depts">
         {
-          technicalDepartments.map((d) => (
-            <article class="dept" id={d.id}>
-              <div class="grp">{d.group}</div>
+          technicalDepartments.map((d, i) => (
+            <article class="dept" id={d.id} data-reveal>
+              <div class="dept-top">
+                <span class="dept-num">{String(i + 1).padStart(2, '0')}</span>
+                <span class="dept-grp">{d.group}</span>
+              </div>
               <h3>{d.name}</h3>
               <p class="dept-summary">{d.summary}</p>
-              <ul>
+              <ul class="dept-tags">
                 {d.responsibilities.map((item) => (
                   <li>{item}</li>
                 ))}
               </ul>
               {d.currentFocus && (
-                <div class="now">
-                  <b>Current focus:</b> {d.currentFocus}
+                <div class="dept-now">
+                  <i aria-hidden="true" />
+                  <span>
+                    <b>Current focus</b> {d.currentFocus}
+                  </span>
                 </div>
               )}
             </article>
           ))
         }
       </div>
+    </div>
+  </section>
 
-      <div class="collage">
-        <figure>
-          <Image
-            src={deptA}
-            alt="Chassis and Body, Steering and Brakes, and Data and Telemetry teams"
-            width={640}
-            loading="lazy"
-          />
-          <figcaption>Chassis &amp; Body, Steering &amp; Brakes, and Data &amp; Telemetry</figcaption>
-        </figure>
-        <figure>
-          <Image
-            src={deptB}
-            alt="UM-SEM technical team in the workshop, including Energy and Power"
-            width={640}
-            loading="lazy"
-          />
-          <figcaption>Energy &amp; Power and technical workshop crew</figcaption>
-        </figure>
-        <figure>
-          <Image
-            src={deptC}
-            alt="Motor Control and Circuitry team"
-            width={640}
-            loading="lazy"
-          />
-          <figcaption>Motor Control &amp; Circuitry team</figcaption>
-        </figure>
+  <!-- ============ CREW COLLAGE ============ -->
+  <section class="band deep crew-band">
+    <div class="wrap-wide">
+      <div class="section-head">
+        <div>
+          <h2 class="display" data-split>Hands on <span>every bolt</span></h2>
+        </div>
+      </div>
+      <div class="crew">
+        {
+          crew.map((c) => (
+            <figure data-speed={c.speed}>
+              <div class="crew-clip" data-clip data-clip-radius="14px">
+                <Image src={c.img} alt={c.alt} width={720} loading="lazy" />
+              </div>
+              <figcaption>{c.caption}</figcaption>
+            </figure>
+          ))
+        }
       </div>
     </div>
   </section>
 
-  <!-- CTA -->
-  <section class="band">
-    <div class="wrap build-cta">
-      <div>
-        <h2>Want to support the hardware or join a subsystem?</h2>
-        <p class="lede" style="margin: 10px 0 0">
-          We welcome in-kind materials (lithium cells, carbon fibre, PCB fabrication, machining) as
-          well as curious UM students ready to get hands-on.
-        </p>
-      </div>
-      <div class="cta-btns">
-        <a class="btn fill" href="/sponsors">In-kind &amp; cash sponsorship</a>
-        <a class="btn ghost" href="/join">Explore all 10 departments</a>
-      </div>
-    </div>
-  </section>
+  <CtaBand
+    cards={[
+      {
+        href: '/sponsors',
+        kicker: 'In-kind & cash sponsorship',
+        title: 'Back the hardware',
+        cursor: 'Partner',
+      },
+      { href: '/join', kicker: 'UM students', title: 'Join a subsystem', cursor: 'Join' },
+    ]}
+  >
+    Want to be <span>part of the build?</span>
+  </CtaBand>
 </BaseLayout>
 
 <style>
-  .car-overview {
-    display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    gap: clamp(28px, 5vw, 60px);
+  /* Lab photo */
+  .lab {
+    position: relative;
+  }
+
+  .lab-cap {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    margin-bottom: 40px;
+    gap: 12px 16px;
   }
 
-  .spec-note {
-    font-size: 14px;
-    color: var(--mute);
-    background: var(--card);
-    border-left: 3px solid var(--y);
-    padding: 12px 14px;
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  .lab-cap p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 15px;
   }
 
-  .lab-photo {
+  /* Architecture */
+  .arch-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: start;
+  }
+
+  .arch-grid .lede {
     margin: 0;
   }
 
-  .lab-photo img {
-    width: 100%;
-    border-radius: var(--radius-md);
-    aspect-ratio: 16 / 11;
-    object-fit: cover;
-  }
-
-  .lab-photo figcaption {
+  .spec-note {
+    margin: 0;
     font-size: 14px;
     color: var(--mute);
-    margin-top: 10px;
+    border-left: 3px solid var(--y);
+    padding: 4px 0 4px 16px;
   }
 
-  .spec-grid {
+  /* Spec sheet */
+  .specs {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    border-top: 1px solid var(--line);
+    border-left: 1px solid var(--line);
   }
 
-  .spec-card {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-top: 3px solid var(--y);
-    border-radius: var(--radius-md);
-    padding: 20px;
+  .spec {
+    display: grid;
+    gap: 8px;
+    align-content: space-between;
+    min-height: clamp(180px, 18vw, 240px);
+    padding: clamp(20px, 2.4vw, 32px);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    transition: background-color 0.4s;
+  }
+
+  .spec:hover {
+    background: rgba(241, 201, 26, 0.06);
   }
 
   .spec-label {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
-    color: var(--mute);
+    color: var(--y);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.08em;
   }
 
   .spec-val {
     font-family: var(--disp);
     font-style: italic;
     font-weight: 800;
-    font-size: 30px;
+    font-size: clamp(36px, 4vw, 60px);
+    line-height: 0.92;
     color: var(--ink);
-    line-height: 1.05;
-    margin: 6px 0 4px;
   }
 
   .spec-sub {
@@ -227,126 +278,195 @@ import wsWide from '../assets/img/ws-wide.jpg';
     color: var(--mute);
   }
 
+  /* Departments */
+  .depts-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(28px, 5vw, 80px);
+    align-items: start;
+  }
+
+  .depts-head {
+    position: sticky;
+    top: calc(var(--nav-h) + 30px);
+  }
+
+  .depts-head .lede {
+    margin-top: 18px;
+  }
+
   .depts {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
   }
 
   .dept {
     background: var(--card);
     border: 1px solid var(--line-soft);
-    border-radius: var(--radius-md);
-    padding: 22px;
-    display: flex;
-    flex-direction: column;
+    border-radius: var(--radius-lg);
+    padding: clamp(22px, 2.6vw, 34px);
+    scroll-margin-top: calc(var(--nav-h) + 20px);
+    transition: border-color 0.3s;
   }
 
-  .dept .grp {
-    font-size: 13px;
-    font-weight: 700;
+  .dept:hover {
+    border-color: rgba(241, 201, 26, 0.5);
+  }
+
+  .dept-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .dept-num {
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: clamp(56px, 5.4vw, 88px);
+    line-height: 0.8;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--y);
+    transition: color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .dept:hover .dept-num {
     color: var(--y);
+  }
+
+  .dept-grp {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 6px;
+    color: var(--mute);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 12px;
   }
 
   .dept h3 {
-    margin-bottom: 8px;
+    font-size: clamp(30px, 3vw, 44px);
+    margin-bottom: 10px;
   }
 
   .dept-summary {
-    font-size: 14px;
-    color: var(--mute);
-    margin-bottom: 12px;
-  }
-
-  .dept ul {
-    margin: 0;
-    padding-left: 18px;
     color: var(--ink-soft);
-    font-size: 15px;
+    margin-bottom: 18px;
   }
 
-  .dept li {
-    margin: 4px 0;
+  .dept-tags {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
-  .dept .now {
-    margin-top: auto;
-    padding-top: 14px;
-    margin-top: 16px;
+  .dept-tags li {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 999px;
+    padding: 6px 12px;
+  }
+
+  .dept-now {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    margin-top: 20px;
+    padding-top: 16px;
     border-top: 1px solid var(--line);
     font-size: 14px;
     color: var(--mute);
   }
 
-  .dept .now b {
-    color: var(--ink);
+  .dept-now i {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--y);
+    box-shadow: 0 0 0 4px var(--y-dim);
+    animation: pulse 2s ease-in-out infinite;
   }
 
-  .collage {
+  .dept-now b {
+    color: var(--ink);
+    margin-right: 4px;
+  }
+
+  @keyframes pulse {
+    50% {
+      box-shadow: 0 0 0 8px transparent;
+    }
+  }
+
+  /* Crew collage */
+  .crew-band {
+    overflow: hidden;
+  }
+
+  .crew {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-    margin-top: 24px;
+    gap: 20px;
+    align-items: start;
   }
 
-  .collage figure {
+  .crew figure {
     margin: 0;
   }
 
-  .collage img {
-    border-radius: var(--radius-md);
-    aspect-ratio: 4 / 4.8;
-    object-fit: cover;
-    width: 100%;
+  .crew figure:nth-child(2) {
+    margin-top: clamp(30px, 6vw, 90px);
   }
 
-  .collage figcaption {
+  .crew-clip {
+    overflow: hidden;
+    border-radius: 14px;
+  }
+
+  .crew-clip img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  .crew figcaption {
     font-size: 13px;
     color: var(--mute);
-    margin-top: 8px;
-  }
-
-  .build-cta {
-    background: var(--deep);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    padding: clamp(24px, 4vw, 40px);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 24px;
-  }
-
-  .cta-btns {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+    margin-top: 10px;
   }
 
   @media (max-width: 920px) {
-    .car-overview {
+    .arch-grid,
+    .depts-grid {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .spec-grid,
-    .depts {
+    .depts-head {
+      position: static;
+    }
+
+    .specs {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
   @media (max-width: 580px) {
-    .spec-grid,
-    .depts,
-    .collage {
+    .specs,
+    .crew {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .collage img {
-      aspect-ratio: 4 / 4;
+    .crew figure:nth-child(2) {
+      margin-top: 0;
     }
   }
 </style>

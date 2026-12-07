@@ -1,0 +1,177 @@
+---
+/**
+ * Subpage header in the homepage's motion language: giant outline word behind,
+ * a masked line-by-line title and a staggered fade for everything marked data-intro.
+ *
+ *   <PageHero word="ABOUT" index="01" lede="...">
+ *     <Fragment slot="title">A student-led team <span>going further.</span></Fragment>
+ *     <Fragment slot="actions"><a class="btn fill" href="...">...</a></Fragment>
+ *     Anything in the default slot renders under the lede (wrap it in data-intro to animate it).
+ *   </PageHero>
+ */
+import { site } from '../data/site';
+
+interface Props {
+  /** Huge outlined word behind the title */
+  word: string;
+  /** Small counter in the top-right corner, e.g. "01" */
+  index?: string;
+  lede?: string;
+}
+
+const { word, index, lede } = Astro.props;
+const hasActions = Astro.slots.has('actions');
+const total = String(site.nav.length).padStart(2, '0');
+---
+
+<section class="phero" data-page-hero>
+  <div class="phero-glow" aria-hidden="true"></div>
+  <div class="phero-word" aria-hidden="true" data-speed="0.35">
+    <span data-intro-word>{word}</span>
+  </div>
+
+  <div class="phero-inner wrap-wide">
+    {
+      index && (
+        <div class="phero-top" data-intro>
+          <span class="phero-idx">
+            {index} <i>/ {total}</i>
+          </span>
+        </div>
+      )
+    }
+
+    <h1 class="phero-title" data-intro-title><slot name="title" /></h1>
+
+    {
+      (lede || hasActions) && (
+        <div class="phero-bottom">
+          {lede && (
+            <p class="lede" data-intro>
+              {lede}
+            </p>
+          )}
+          {hasActions && (
+            <div class="phero-actions" data-intro>
+              <slot name="actions" />
+            </div>
+          )}
+        </div>
+      )
+    }
+
+    <slot />
+  </div>
+</section>
+
+<style>
+  .phero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--deep);
+    padding: clamp(72px, 11vw, 160px) var(--gutter) clamp(48px, 6vw, 84px);
+    border-bottom: 1px solid var(--line);
+    min-height: min(82svh, 820px);
+    display: flex;
+    align-items: flex-end;
+  }
+
+  .phero-glow {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(55% 60% at 80% 10%, rgba(241, 201, 26, 0.14), transparent 70%),
+      linear-gradient(180deg, #151515 0%, var(--deep) 100%);
+  }
+
+  .phero-word {
+    position: absolute;
+    left: 50%;
+    top: 34%;
+    translate: -50% -50%;
+    z-index: -1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .phero-word span {
+    display: block;
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: clamp(120px, 24vw, 400px);
+    line-height: 0.8;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(244, 244, 242, 0.09);
+  }
+
+  .phero-inner {
+    width: 100%;
+    display: grid;
+    gap: clamp(18px, 2.4vw, 30px);
+  }
+
+  .phero-top {
+    display: flex;
+    justify-content: flex-end;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 14px;
+  }
+
+  .phero-idx {
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--ink);
+  }
+
+  .phero-idx i {
+    color: var(--mute);
+  }
+
+  .phero-title {
+    font-size: clamp(50px, 8.6vw, 140px);
+    line-height: 0.9;
+    max-width: 16ch;
+  }
+
+  .phero-title :global(span) {
+    color: var(--y);
+  }
+
+  .phero-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 22px 40px;
+  }
+
+  .phero-bottom .lede {
+    margin: 0;
+    max-width: 56ch;
+    color: var(--ink-soft);
+  }
+
+  .phero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  @media (max-width: 700px) {
+    .phero {
+      min-height: 0;
+      padding-top: 64px;
+    }
+
+    .phero-word {
+      top: 30%;
+    }
+  }
+</style>

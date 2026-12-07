@@ -1,48 +1,94 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Marquee from '../components/Marquee.astro';
+import CtaBand from '../components/CtaBand.astro';
 import Timeline from '../components/Timeline.astro';
 import wsAdvisor from '../assets/img/ws-advisor.jpg';
 import socialImg from '../assets/img/social.jpg';
+
+const semPoints = [
+  'Design and build ultra-energy-efficient vehicles',
+  'Drive innovation in sustainable mobility',
+  'Apply STEM knowledge to real engineering challenges',
+  'Develop teamwork, leadership and problem-solving skills',
+];
+
+const livery = [
+  {
+    name: 'White',
+    swatch: '#f4f4f2',
+    ink: '#1d1d1d',
+    body: 'The teardrop-and-leaf outline, standing for clean energy and the efficiency of our vehicle.',
+  },
+  {
+    name: 'Yellow',
+    swatch: 'var(--y)',
+    ink: '#1d1d1d',
+    body: 'The energy stored in our batteries, and the ambition that keeps us improving.',
+  },
+  {
+    name: 'Black',
+    swatch: '#111111',
+    ink: '#f4f4f2',
+    body: 'The unknown challenges we set out to overcome.',
+  },
+];
 ---
 
 <BaseLayout
   title="About & Legacy"
   description="Learn about UM-SEM, our Vision & Mission, what Shell Eco-marathon is, our 2012 SEM Asia podium legacy, and our Road to 2027."
 >
-  <section class="page-hero">
+  <PageHero
+    word="ABOUT"
+    index="01"
+    lede="UM-SEM (Universiti Malaya Shell Eco-marathon Team) is a student-led engineering and innovation club representing Universiti Malaya at Shell Eco-marathon."
+  >
+    <Fragment slot="title">One job: <span>go further on less.</span></Fragment>
+    <Fragment slot="actions">
+      <a class="btn fill" href="#legacy" data-magnetic="0.3">Our legacy</a>
+      <a class="btn ghost" href="#road" data-magnetic="0.3">Road to 2027</a>
+    </Fragment>
+  </PageHero>
+
+  <!-- ============ STATEMENT ============ -->
+  <section class="band">
     <div class="wrap">
-      <span class="eyebrow">About UM-SEM</span>
-      <h1>A student-led team with one job: <span>go further on less</span></h1>
-      <p class="lede">
-        UM-SEM (Universiti Malaya Shell Eco-marathon Team) is a student-led engineering and
-        innovation club representing Universiti Malaya at Shell Eco-marathon.
+      <p class="statement" data-scrub-words>
+        Students from every discipline design, build and refine an
+        <span class="hl">ultra-energy-efficient vehicle,</span> putting engineering theory to work on
+        <span class="hl">real sustainability problems.</span>
+      </p>
+      <p class="lede" data-reveal>
+        The work is hands-on, from CAD and simulation to fabrication, wiring, testing and race
+        strategy.
       </p>
     </div>
   </section>
 
-  <!-- About + SEM -->
-  <section class="band">
-    <div class="wrap about-grid">
-      <div>
-        <h2>Engineering for sustainable mobility</h2>
-        <p style="margin-top: 16px">
-          Students from different disciplines work together to design, build and refine an
-          ultra-energy-efficient vehicle, putting engineering theory to work on real sustainability
-          problems. The work is hands-on—from CAD and simulation to fabrication, wiring, testing
-          and race strategy.
-        </p>
-
-        <div class="vm">
-          <div class="vm-card">
-            <b>Vision</b>
+  <!-- ============ VISION & MISSION ============ -->
+  <section class="band vm-band">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="display" data-split>Why we <span>exist</span></h2>
+      </div>
+      <ol class="rows" data-reveal-stagger>
+        <li class="row-item">
+          <span class="row-num">01</span>
+          <h3>Vision</h3>
+          <div class="row-body">
             <p>
               To become a world-leading student engineering team representing Malaysia in building
               ultra-energy-efficient vehicles.
             </p>
           </div>
-          <div class="vm-card">
-            <b>Mission</b>
+        </li>
+        <li class="row-item">
+          <span class="row-num">02</span>
+          <h3>Mission</h3>
+          <div class="row-body">
             <ul>
               <li>
                 Design and develop energy-efficient vehicles through continuous innovation and
@@ -52,298 +98,363 @@ import socialImg from '../assets/img/social.jpg';
                 Contribute to UM's reputation as a hub for sustainability-driven engineering
                 excellence.
               </li>
-              <li>
-                Nurture future engineers who are environmentally conscious and industry-ready.
-              </li>
+              <li>Nurture future engineers who are environmentally conscious and industry-ready.</li>
             </ul>
           </div>
-        </div>
-      </div>
-
-      <aside class="sem-box">
-        <h3>What is Shell Eco-marathon?</h3>
-        <p>
-          Since 1985, Shell Eco-marathon has challenged students to design, build and race
-          ultra-energy-efficient vehicles. It is one of the world's leading student engineering
-          competitions. The winner is not the fastest car: it is the one that covers the most
-          distance on the least energy.
-        </p>
-        <ul>
-          <li>Design and build ultra-energy-efficient vehicles</li>
-          <li>Drive innovation in sustainable mobility</li>
-          <li>Apply STEM knowledge to real engineering challenges</li>
-          <li>Develop teamwork, leadership and problem-solving skills</li>
-        </ul>
-
-        <div class="story">
-          <h4>Our livery &amp; logo meaning</h4>
-          <div class="story-row">
-            <i style="background: #fff"></i>
-            <span>
-              <b>White</b>: the teardrop-and-leaf outline, standing for clean energy and the
-              efficiency of our vehicle.
-            </span>
-          </div>
-          <div class="story-row">
-            <i style="background: var(--y)"></i>
-            <span>
-              <b>Yellow</b>: the energy stored in our batteries, and the ambition that keeps us
-              improving.
-            </span>
-          </div>
-          <div class="story-row">
-            <i style="background: #111"></i>
-            <span>
-              <b>Black</b>: the unknown challenges we set out to overcome.
-            </span>
-          </div>
-        </div>
-      </aside>
+        </li>
+      </ol>
     </div>
   </section>
 
-  <!-- Legacy -->
-  <section class="band deep" id="legacy">
-    <div class="wrap legacy-grid">
-      <figure class="legacy-fig">
-        <Image
-          src={wsAdvisor}
-          alt="Team members with the existing UM-SEM car, number 201, in the workshop"
-          width={900}
-          loading="lazy"
-        />
-        <figcaption>
-          The team's existing car #201, back in the workshop as the starting point for the new
-          build.
-        </figcaption>
-      </figure>
+  <!-- ============ WHAT IS SEM ============ -->
+  <section class="band deep sem">
+    <div class="wrap sem-grid">
+      <div class="sem-year">
+        <b data-split>Since 1985</b>
+      </div>
+      <div class="sem-copy">
+        <p class="sem-lead" data-reveal>
+          Shell Eco-marathon challenges students to design, build and race ultra-energy-efficient
+          vehicles. It is one of the world's leading student engineering competitions. The winner is
+          not the fastest car: <strong>it is the one that covers the most distance on the least
+          energy.</strong>
+        </p>
+        <ul class="sem-points" data-reveal-stagger>
+          {
+            semPoints.map((p, i) => (
+              <li>
+                <span>{String(i + 1).padStart(2, '0')}</span>
+                {p}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
 
-      <div>
-        <span class="eyebrow">Our heritage</span>
-        <h2>We have been on the podium before</h2>
-        <div class="big">
-          <div>
-            <b>2nd</b>
+  <!-- ============ LIVERY ============ -->
+  <section class="band livery-band">
+    <div class="wrap-wide">
+      <div class="section-head">
+        <div>
+          <h2 class="display" data-split>Three colours, <span>one story</span></h2>
+        </div>
+      </div>
+      <div class="livery" data-reveal-stagger>
+        {
+          livery.map((c) => (
+            <article class="swatch" style={`--sw: ${c.swatch}; --sw-ink: ${c.ink}`}>
+              <b>{c.name}</b>
+              <p>{c.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <Marquee words={["Malaysia's first SEM Asia award", 'Team UMech 2012', '89.1 km/kWh']} variant="outline" />
+
+  <!-- ============ LEGACY ============ -->
+  <section class="band legacy" id="legacy">
+    <div class="wrap legacy-grid">
+      <div class="legacy-copy">
+        <h2 class="display" data-split>We have been on the <span>podium</span> before</h2>
+        <div class="legacy-nums">
+          <div data-reveal>
+            <b data-count="2" data-suffix="nd">2nd</b>
             <span>Prototype, hydrogen<br />SEM Asia 2012</span>
           </div>
-          <div>
-            <b>89.1</b>
+          <div data-reveal data-delay="0.12">
+            <b data-count="89.1">89.1</b>
             <span>km per kWh<br />Team UMech</span>
           </div>
         </div>
-        <p>
+        <p data-reveal>
           Universiti Malaya students raced Team UMech's hydrogen fuel-cell prototype at Shell
           Eco-marathon Asia 2012 and brought home Malaysia's first award of that event, finishing
           second in their class.
         </p>
-        <p>
+        <p data-reveal>
           UM-SEM picks up that story with a new generation and a new energy class: a
           battery-electric prototype, built from the ground up by students.
         </p>
-        <div style="margin-top: 22px">
-          <a class="btn fill" href="/car">Explore the 2027 prototype</a>
+        <div class="legacy-cta" data-reveal>
+          <a class="btn fill" href="/car" data-magnetic="0.3">Explore the 2027 prototype</a>
         </div>
       </div>
+      <figure class="legacy-media">
+        <div class="legacy-clip" data-clip>
+          <Image
+            src={wsAdvisor}
+            alt="Team members with the existing UM-SEM car, number 201, in the workshop"
+            width={1000}
+            loading="lazy"
+          />
+        </div>
+        <figcaption data-reveal>
+          Car #201, back in the workshop as the starting point for the new build.
+        </figcaption>
+      </figure>
     </div>
   </section>
 
-  <!-- Road to 2027 -->
-  <section class="band" id="road">
+  <!-- ============ ROAD TO 2027 ============ -->
+  <section class="band deep" id="road">
     <div class="wrap">
       <div class="section-head">
         <div>
-          <span class="eyebrow">Season 2026/27</span>
-          <h2>Road to Shell Eco-marathon 2027</h2>
+          <h2 class="display" data-split>Road to <span>Qatar 2027</span></h2>
         </div>
-        <p class="lede">Our first full season back on the grid, lap by lap.</p>
+        <p class="lede" data-reveal>Our first full season back on the grid, lap by lap.</p>
       </div>
-      <div class="timeline-shell">
+      <div data-reveal>
         <Timeline />
       </div>
     </div>
   </section>
 
-  <!-- Culture banner -->
-  <section class="band deep">
-    <div class="wrap culture-split">
-      <div>
-        <span class="eyebrow">Club life</span>
-        <h2>50+ students across faculties, one shared goal</h2>
-        <p class="lede" style="margin: 14px 0 22px">
-          From mechanical and electrical engineering to software, finance, industrial relations, and
-          multimedia—building a race team takes every discipline working together.
-        </p>
-        <div class="inline-actions">
-          <a class="btn fill" href="/team">Meet the people behind the car</a>
-          <a class="btn ghost" href="/join">How recruitment works</a>
+  <!-- ============ CLUB LIFE ============ -->
+  <section class="club">
+    <div class="bleed-photo" data-clip data-clip-radius="0px">
+      <Image src={socialImg} alt="UM-SEM members cheering during a general meeting" width={1800} loading="lazy" />
+      <div class="shade" aria-hidden="true"></div>
+    </div>
+    <div class="bleed-caption">
+      <div class="wrap-wide club-cap">
+        <div>
+          <h2 class="display club-title">50+ students, <span>one shared goal</span></h2>
         </div>
+        <p class="lede">
+          From mechanical and electrical engineering to software, finance, industrial relations
+          and multimedia: building a race team takes every discipline working together.
+        </p>
       </div>
-      <figure class="culture-fig">
-        <Image src={socialImg} alt="UM-SEM members cheering during a general meeting" width={840} loading="lazy" />
-      </figure>
     </div>
   </section>
+
+  <CtaBand
+    cards={[
+      { href: '/team', kicker: 'The roster', title: 'Meet the people behind the car', cursor: 'Meet' },
+      { href: '/join', kicker: 'UM students', title: 'How recruitment works', cursor: 'Join' },
+    ]}
+  />
 </BaseLayout>
 
 <style>
-  .about-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    gap: clamp(28px, 5vw, 68px);
-    align-items: start;
+  /* Statement */
+  .band .lede {
+    max-width: 56ch;
   }
 
-  .vm {
-    display: grid;
-    gap: 14px;
-    margin-top: 24px;
+  /* Vision & Mission */
+  .vm-band {
+    padding-top: 0;
   }
 
-  .vm-card {
-    background: var(--card);
-    border: 1px solid var(--line-soft);
-    border-radius: var(--radius-md);
-    padding: 20px 22px;
-  }
-
-  .vm-card b {
-    font-family: var(--disp);
-    font-style: italic;
-    font-size: 24px;
-    color: var(--y);
-    display: block;
-    margin-bottom: 6px;
-  }
-
-  .vm-card p {
-    margin: 0;
-  }
-
-  .vm-card ul {
-    margin: 0;
-    padding-left: 18px;
-  }
-
-  .vm-card li {
-    margin: 5px 0;
-  }
-
-  .sem-box {
-    background: var(--deep);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    padding: clamp(22px, 3vw, 34px);
-  }
-
-  .sem-box h3 {
-    font-size: 30px;
-    margin-bottom: 12px;
-  }
-
-  .sem-box ul {
-    padding-left: 18px;
-    margin: 0 0 20px;
-  }
-
-  .sem-box li {
-    margin: 6px 0;
-  }
-
-  .story {
-    display: grid;
-    gap: 12px;
-    border-top: 1px solid var(--line);
-    padding-top: 18px;
-  }
-
-  .story h4 {
-    font-size: 20px;
-    color: var(--y);
-    margin-bottom: 2px;
-  }
-
-  .story-row {
-    display: grid;
-    grid-template-columns: 22px minmax(0, 1fr);
-    gap: 12px;
-    align-items: start;
-    font-size: 15px;
-  }
-
-  .story-row i {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    margin-top: 3px;
-    border: 2px solid #777;
-  }
-
-  .legacy-grid,
-  .culture-split {
+  /* SEM */
+  .sem-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: clamp(28px, 5vw, 64px);
+    gap: clamp(28px, 5vw, 72px);
+    align-items: start;
+  }
+
+  .sem-year {
+    position: sticky;
+    top: calc(var(--nav-h) + 30px);
+  }
+
+  .sem-year b {
+    display: block;
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: clamp(76px, 11vw, 170px);
+    line-height: 0.85;
+    color: var(--y);
+  }
+
+  .sem-lead {
+    font-size: clamp(18px, 1.6vw, 22px);
+    line-height: 1.5;
+    color: var(--ink-soft);
+    margin-bottom: 28px;
+  }
+
+  .sem-lead strong {
+    color: var(--ink);
+  }
+
+  .sem-points {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .sem-points li {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 12px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .sem-points span {
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--y);
+    line-height: 1.2;
+  }
+
+  /* Livery */
+  .livery {
+    display: flex;
+    gap: 14px;
+    min-height: clamp(340px, 42vw, 520px);
+  }
+
+  .swatch {
+    flex: 1 1 0;
+    background: var(--sw);
+    color: var(--sw-ink);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    padding: clamp(22px, 2.6vw, 34px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: flex-grow 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow: hidden;
+  }
+
+  .swatch b {
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: clamp(48px, 6vw, 96px);
+    line-height: 0.85;
+  }
+
+  .swatch p {
+    margin: 0;
+    font-size: 16px;
+    max-width: 30ch;
+    font-weight: 500;
+  }
+
+  @media (hover: hover) and (min-width: 861px) {
+    .livery:hover .swatch {
+      flex-grow: 0.7;
+    }
+
+    .livery .swatch:hover {
+      flex-grow: 1.8;
+    }
+  }
+
+  /* Legacy */
+  .legacy-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 72px);
     align-items: center;
   }
 
-  .legacy-fig,
-  .culture-fig {
-    margin: 0;
-  }
-
-  .legacy-fig img,
-  .culture-fig img {
-    width: 100%;
-    border-radius: var(--radius-md);
-    aspect-ratio: 4 / 3.2;
-    object-fit: cover;
-  }
-
-  .legacy-fig figcaption {
-    font-size: 14px;
-    color: var(--mute);
-    margin-top: 10px;
-  }
-
-  .big {
+  .legacy-nums {
     display: flex;
-    gap: 32px;
     flex-wrap: wrap;
-    margin: 22px 0 24px;
+    gap: 40px;
+    margin: 28px 0;
   }
 
-  .big b {
+  .legacy-nums b {
     display: block;
     font-family: var(--disp);
     font-style: italic;
-    font-size: clamp(54px, 7.5vw, 90px);
-    line-height: 0.9;
+    font-weight: 800;
+    font-size: clamp(76px, 10vw, 140px);
+    line-height: 0.85;
     color: var(--y);
+    font-variant-numeric: tabular-nums;
   }
 
-  .big span {
-    font-size: 15px;
+  .legacy-nums span {
+    font-size: 14px;
     color: var(--mute);
   }
 
-  .timeline-shell {
-    background: var(--deep);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    padding: clamp(24px, 3.5vw, 40px);
+  .legacy-cta {
+    margin-top: 24px;
   }
 
-  .inline-actions {
+  .legacy-media {
+    margin: 0;
+  }
+
+  .legacy-clip {
+    overflow: hidden;
+    border-radius: 18px;
+  }
+
+  .legacy-clip img {
+    width: 100%;
+    aspect-ratio: 4 / 4.6;
+    object-fit: cover;
+  }
+
+  .legacy-media figcaption {
+    font-size: 14px;
+    color: var(--mute);
+    margin-top: 12px;
+  }
+
+  /* Club life */
+  .club {
+    position: relative;
+  }
+
+  .club-cap {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 18px 40px;
   }
 
-  @media (max-width: 880px) {
-    .about-grid,
-    .legacy-grid,
-    .culture-split {
+  .club-title {
+    max-width: 12ch;
+  }
+
+  .club-cap .lede {
+    margin: 0;
+    max-width: 44ch;
+    color: var(--ink-soft);
+  }
+
+  @media (max-width: 860px) {
+    .sem-grid,
+    .legacy-grid {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sem-year {
+      position: static;
+    }
+
+    .livery {
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .swatch {
+      min-height: 200px;
     }
   }
 </style>

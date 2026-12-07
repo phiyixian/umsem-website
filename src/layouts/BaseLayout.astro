@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/motion.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
@@ -8,7 +9,7 @@ interface Props {
   title?: string;
   description?: string;
   ogImage?: string;
-  /** Opt this page into the motion layer (smooth scroll, reveals, cursor). */
+  /** Motion layer (smooth scroll, reveals, cursor, page transitions). On by default. */
   motion?: boolean;
 }
 
@@ -16,7 +17,7 @@ const {
   title,
   description = site.description,
   ogImage = '/og-image.jpg',
-  motion = false,
+  motion = true,
 } = Astro.props;
 
 const pageTitle = title ? `${title} · ${site.name}` : `${site.name} — ${site.fullName}`;
@@ -43,6 +44,7 @@ const ogImageURL = new URL(ogImage, Astro.site);
             html.classList.add('motion');
             try {
               if (sessionStorage.getItem('umsem-intro') === '1') html.classList.add('intro-seen');
+              if (sessionStorage.getItem('umsem-transition') === '1') html.classList.add('is-arriving');
             } catch (e) {}
             // Failsafe: if the motion script never runs, show the content anyway
             setTimeout(function () {
@@ -81,5 +83,19 @@ const ogImageURL = new URL(ogImage, Astro.site);
       <slot />
     </main>
     <Footer />
+    {
+      motion && (
+        <div class="page-curtain" data-curtain aria-hidden="true">
+          <div class="curtain-inner">
+            <span class="curtain-brand">UM-SEM</span>
+            <span class="curtain-label" data-curtain-label />
+          </div>
+        </div>
+      )
+    }
+    <script>
+      import { initMotion } from '../scripts/motion';
+      initMotion();
+    </script>
   </body>
 </html>

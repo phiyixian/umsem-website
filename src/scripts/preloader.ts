@@ -1,4 +1,4 @@
-import { gsap, markIntroDone } from './motion';
+import { gsap, markIntroDone, curtainDone } from './motion';
 
 const STORAGE_KEY = 'umsem-intro';
 
@@ -28,7 +28,8 @@ export async function runPreloader(waitFor: Promise<unknown>): Promise<void> {
 
   if (!el || !motionOn || introAlreadySeen()) {
     el?.remove();
-    markIntroDone();
+    // Arriving from another page: let the transition curtain lift before the hero plays
+    curtainDone().then(markIntroDone);
     return;
   }
 

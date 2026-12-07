@@ -18,6 +18,10 @@
  *   data-magnetic="0.3"   Element is pulled toward the cursor
  *   data-cursor="Read"    Custom cursor shows a label over this element
  *   data-scroll-progress  Bar that fills with page scroll progress
+ *   data-page-hero        Subpage header: plays an intro once the page is revealed, using
+ *                         [data-intro-word], [data-intro-title] and [data-intro] children
+ *   data-curtain          Full-screen curtain that wipes between pages (in BaseLayout)
+ *   data-no-transition    Put on a link to skip the page-transition curtain
  */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -31,6 +35,7 @@ export { gsap, ScrollTrigger, SplitText };
 type MotionWindow = Window & {
   __umsemIntroDone?: boolean;
   __motionReady?: boolean;
+  __umsemMotion?: { lenis: Lenis | null };
 };
 
 const w = window as MotionWindow;
@@ -42,6 +47,12 @@ const hasFinePointer = () => window.matchMedia('(hover: hover) and (pointer: fin
 
 let lenis: Lenis | null = null;
 export const getLenis = () => lenis;
+
+const TRANSITION_KEY = 'umsem-transition';
+
+/** Resolves once the arrival curtain has lifted (immediately if there is none). */
+let curtainPromise: Promise<void> = Promise.resolve();
+export const curtainDone = () => curtainPromise;
 
 /** Run a callback once the page intro (preloader) has finished, or immediately if there is none. */
 export function whenIntroDone(cb: () => void) {
@@ -55,12 +66,18 @@ export function markIntroDone() {
   window.dispatchEvent(new Event('umsem:intro'));
 }
 
+/**
+ * Safe to call more than once (BaseLayout calls it on every page, and a page may call it
+ * again to get the Lenis instance); only the first call does any work.
+ */
 export function initMotion(): Lenis | null {
+  if (w.__umsemMotion) return w.__umsemMotion.lenis;
   w.__motionReady = true;
   const html = document.documentElement;
 
   if (prefersReducedMotion() || !html.classList.contains('motion')) {
-    html.classList.remove('motion');
+    html.classList.remove('motion', 'is-arriving');
+    w.__umsemMotion = { lenis: null };
     return null;
   }
 
@@ -74,7 +91,13 @@ export function initMotion(): Lenis | null {
     lenis.stop();
     whenIntroDone(() => lenis?.start());
   }
+  w.__umsemMotion = { lenis };
 
+  initPageTransitions();
+  // Pages without a preloader count as "intro done" once the curtain has lifted
+  if (!document.querySelector('[data-preloader]')) curtainPromise.then(markIntroDone);
+
+  initPageIntro();
   initScrollProgress();
   initSplits();
   initReveals();
@@ -91,10 +114,147 @@ export function initMotion(): Lenis | null {
     initHoverList();
   }
 
+  initDialogLock();
+  initLayoutRefresh();
+
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
   window.addEventListener('load', () => ScrollTrigger.refresh());
 
   return lenis;
+}
+
+/* ---------------------------------------------------------------- */
+
+function initPageTransitions() {
+  const curtain = document.querySelector<HTMLElement>('[data-curtain]');
+  if (!curtain) return;
+  const html = document.documentElement;
+  const label = curtain.querySelector<HTMLElement>('[data-curtain-label]');
+  const arriving = html.classList.contains('is-arriving');
+
+  gsap.set(curtain, { yPercent: arriving ? 0 : 100, y: 0, autoAlpha: arriving ? 1 : 0 });
+  html.classList.remove('is-arriving');
+
+  if (arriving) {
+    try {
+      sessionStorage.removeItem(TRANSITION_KEY);
+    } catch {
+      /* ignore */
+    }
+    curtainPromise = new Promise((resolve) => {
+      gsap
+        .timeline({ delay: 0.05 })
+        .to(curtain, { yPercent: -100, duration: 0.85, ease: 'expo.inOut' })
+        .add(resolve, '-=0.45')
+        .set(curtain, { autoAlpha: 0, yPercent: 100 });
+    });
+  }
+
+  let leaving = false;
+
+  document.addEventListener('click', (e) => {
+    if (leaving || e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
+    if (!a) return;
+    if ((a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+    if (a.hasAttribute('data-no-transition')) return;
+
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin) return;
+    // Same page (incl. #anchors): let Lenis / the browser handle it
+    if (url.pathname === location.pathname && url.search === location.search) return;
+
+    e.preventDefault();
+    leaving = true;
+    try {
+      sessionStorage.setItem(TRANSITION_KEY, '1');
+    } catch {
+      /* ignore */
+    }
+    if (label) {
+      label.textContent = (a.dataset.transitionLabel || a.textContent || '').trim().slice(0, 40);
+    }
+    lenis?.stop();
+    gsap
+      .timeline({ onComplete: () => location.assign(url.href) })
+      .set(curtain, { autoAlpha: 1, yPercent: 100 })
+      .to(curtain, { yPercent: 0, duration: 0.6, ease: 'expo.inOut' })
+      .fromTo(label, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power3.out' }, 0.3);
+  });
+
+  // Coming back via the back/forward cache: the page was frozen mid-transition
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    leaving = false;
+    gsap.set(curtain, { autoAlpha: 0, yPercent: 100 });
+    if (label) label.textContent = '';
+    lenis?.start();
+  });
+}
+
+function initPageIntro() {
+  const hero = document.querySelector<HTMLElement>('[data-page-hero]');
+  if (!hero) return;
+
+  whenIntroDone(() => {
+    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+
+    const word = hero.querySelector('[data-intro-word]');
+    if (word) {
+      tl.fromTo(word, { autoAlpha: 0, yPercent: 35 }, { autoAlpha: 1, yPercent: 0, duration: 1.7 }, 0);
+    }
+
+    hero.querySelectorAll<HTMLElement>('[data-intro-title]').forEach((title) => {
+      const split = SplitText.create(title, { type: 'lines', mask: 'lines', linesClass: 'split-line' });
+      gsap.set(title, { autoAlpha: 1 });
+      // Keep the split after the intro (reverting now can re-wrap hyphenated words and make the
+      // title jump). Restore the natural text on the next resize so it can reflow freely.
+      tl.from(
+        split.lines,
+        {
+          yPercent: 140,
+          duration: 1.2,
+          stagger: 0.08,
+          onComplete: () =>
+            window.addEventListener('resize', () => split.revert(), { once: true }),
+        },
+        0.12
+      );
+    });
+
+    const fades = hero.querySelectorAll('[data-intro]');
+    if (fades.length) {
+      tl.fromTo(fades, { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 1.05, stagger: 0.07 }, 0.45);
+    }
+  });
+}
+
+/** Stop smooth scrolling while a modal <dialog> (e.g. the gallery lightbox) is open. */
+function initDialogLock() {
+  const sync = () => {
+    if (document.querySelector('dialog[open]')) lenis?.stop();
+    else lenis?.start();
+  };
+  new MutationObserver((records) => {
+    if (records.some((r) => (r.target as Element).tagName === 'DIALOG')) sync();
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
+}
+
+/** Filters, accordions and lazy images change page height: keep trigger positions in sync. */
+function initLayoutRefresh() {
+  let last = document.body.scrollHeight;
+  let timer = 0;
+  new ResizeObserver(() => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => {
+      const h = document.body.scrollHeight;
+      if (Math.abs(h - last) < 2) return;
+      last = h;
+      ScrollTrigger.refresh();
+      last = document.body.scrollHeight;
+    }, 180);
+  }).observe(document.body);
 }
 
 /* ---------------------------------------------------------------- */
@@ -123,7 +283,7 @@ function initSplits() {
       onSplit(self) {
         gsap.set(el, { autoAlpha: 1 });
         return gsap.from(self.lines, {
-          yPercent: 115,
+          yPercent: 140,
           duration: 1.15,
           ease: 'expo.out',
           stagger: 0.08,
@@ -145,6 +305,7 @@ function initReveals() {
         duration: 1.1,
         ease: 'power3.out',
         delay: parseFloat(el.dataset.delay || '0'),
+        clearProps: 'transform', // so CSS hover transforms work afterwards
         scrollTrigger: { trigger: el, start: 'top 88%', once: true },
       }
     );
@@ -161,6 +322,7 @@ function initReveals() {
         duration: 1,
         ease: 'power3.out',
         stagger: 0.09,
+        clearProps: 'transform',
         scrollTrigger: { trigger: el, start: 'top 85%', once: true },
       }
     );
@@ -195,6 +357,13 @@ function initCounters() {
       el.textContent = obj.v.toFixed(decimals) + suffix;
     };
     render();
+    // In a page header, count along with the header intro instead of on scroll
+    if (el.closest('[data-page-hero]')) {
+      whenIntroDone(() =>
+        gsap.to(obj, { v: target, duration: 1.8, delay: 0.55, ease: 'power3.out', onUpdate: render })
+      );
+      return;
+    }
     gsap.to(obj, {
       v: target,
       duration: 1.8,

@@ -5,9 +5,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PitBoard from '../components/PitBoard.astro';
 import SponsorMarquee from '../components/SponsorMarquee.astro';
 import Timeline from '../components/Timeline.astro';
+import Marquee from '../components/Marquee.astro';
+import CtaBand from '../components/CtaBand.astro';
 import { site } from '../data/site';
 import { technicalDepartments } from '../data/departments';
-import '../styles/motion.css';
 import logo from '../assets/img/logo.png';
 import heroImg from '../assets/img/hero.jpg';
 import wsAdvisor from '../assets/img/ws-advisor.jpg';
@@ -63,11 +64,8 @@ const marqueeWords = [
       <Image src={heroImg} alt="" width={1600} loading="lazy" />
     </div>
 
-    <span class="concept-tag" data-hero-fade>Concept render · Final CAD coming soon</span>
-
     <div class="hero-content wrap-wide" data-hero-content>
       <div class="hero-copy">
-        <span class="eyebrow" data-hero-fade>Universiti Malaya · Shell Eco-marathon 2027</span>
         <h1 data-hero-title>We build energy-efficient vehicles, <span>period.</span></h1>
         <p class="sub" data-hero-fade>
           More than 50 students designing and building a battery-electric prototype to race in
@@ -90,27 +88,11 @@ const marqueeWords = [
   </section>
 
   <!-- ============ VELOCITY MARQUEE ============ -->
-  <section class="big-marquee marquee" data-marquee="1" aria-label="Team motto">
-    <div class="marquee-track" data-marquee-track>
-      {
-        [0, 1].map((copy) => (
-          <span aria-hidden={copy === 1 ? 'true' : undefined}>
-            {marqueeWords.map((word) => (
-              <>
-                <b>{word}</b>
-                <i class="mq-dot" aria-hidden="true" />
-              </>
-            ))}
-          </span>
-        ))
-      }
-    </div>
-  </section>
+  <Marquee words={marqueeWords} label="Team motto" />
 
   <!-- ============ MANIFESTO ============ -->
   <section class="manifesto band">
     <div class="wrap">
-      <span class="eyebrow" data-reveal>Who we are</span>
       <p class="manifesto-text" data-scrub-words>
         UM-SEM is Universiti Malaya's Shell Eco-marathon team. <span class="hl">50+ students.</span>
         <span class="hl">One battery-electric prototype.</span> In this race the winner is not the
@@ -152,7 +134,6 @@ const marqueeWords = [
   <section class="hscroll" data-hscroll>
     <div class="hs-head wrap-wide">
       <div>
-        <span class="eyebrow">Engineering</span>
         <h2 data-split>Six departments, one car</h2>
       </div>
       <div class="hs-progress" aria-hidden="true"><span data-hscroll-bar></span></div>
@@ -192,7 +173,6 @@ const marqueeWords = [
   <section class="legacy band">
     <div class="wrap legacy-grid">
       <div class="legacy-copy">
-        <span class="eyebrow" data-reveal>Our heritage</span>
         <h2 data-split>We have been on the podium before</h2>
         <div class="legacy-nums">
           <div data-reveal>
@@ -225,7 +205,6 @@ const marqueeWords = [
     <div class="wrap">
       <div class="section-head">
         <div>
-          <span class="eyebrow" data-reveal>Season timeline</span>
           <h2 data-split>Road to Shell Eco-marathon 2027</h2>
         </div>
         <p class="lede" data-reveal>Our first full season back on the grid, lap by lap.</p>
@@ -243,7 +222,6 @@ const marqueeWords = [
     <div class="wrap">
       <div class="section-head">
         <div>
-          <span class="eyebrow" data-reveal>From the workshop</span>
           <h2 data-split>Latest updates</h2>
         </div>
         <a class="btn ghost" href="/updates" data-magnetic="0.3">All updates</a>
@@ -284,23 +262,7 @@ const marqueeWords = [
   </section>
 
   <!-- ============ FINAL CTA ============ -->
-  <section class="final band">
-    <div class="wrap-wide final-inner">
-      <h2 class="final-title" data-split>Let's go further, <span>together.</span></h2>
-      <div class="final-grid">
-        <a class="final-card" href="/sponsors" data-magnetic="0.12" data-cursor="Partner">
-          <span>Industry &amp; sponsors</span>
-          <b>Put your brand on the 2027 grid</b>
-          <i aria-hidden="true">&rarr;</i>
-        </a>
-        <a class="final-card alt" href="/join" data-magnetic="0.12" data-cursor="Join">
-          <span>UM students</span>
-          <b>Build the next UM-SEM car</b>
-          <i aria-hidden="true">&rarr;</i>
-        </a>
-      </div>
-    </div>
-  </section>
+  <CtaBand />
 </BaseLayout>
 
 <style>
@@ -376,20 +338,6 @@ const marqueeWords = [
     display: block;
   }
 
-  .concept-tag {
-    position: absolute;
-    top: calc(var(--nav-h) + 22px);
-    right: var(--gutter);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--mute);
-    border: 1px solid var(--line);
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: rgba(29, 29, 29, 0.6);
-  }
 
   .hero-content {
     width: 100%;
@@ -459,36 +407,6 @@ const marqueeWords = [
     }
   }
 
-  /* ================= MARQUEE ================= */
-  .big-marquee {
-    background: var(--y);
-    color: var(--deep);
-    padding: 18px 0;
-    transform: rotate(-1.5deg);
-    margin: 10px -2vw 0;
-    position: relative;
-    z-index: 2;
-  }
-
-  .big-marquee b {
-    font-family: var(--disp);
-    font-style: italic;
-    font-weight: 800;
-    font-size: clamp(38px, 6vw, 84px);
-    line-height: 1;
-    text-transform: uppercase;
-    padding: 0 0.35em;
-  }
-
-  .mq-dot {
-    width: 0.55em;
-    height: 0.55em;
-    font-size: clamp(38px, 6vw, 84px);
-    flex: none;
-    background: conic-gradient(var(--deep) 25%, var(--y) 0 50%, var(--deep) 0 75%, var(--y) 0) 0 0 / 50% 50%;
-    border-radius: 3px;
-  }
-
   /* ================= MANIFESTO ================= */
   .manifesto {
     padding-top: clamp(90px, 12vw, 170px);
@@ -515,31 +433,6 @@ const marqueeWords = [
     display: flex;
     flex-wrap: wrap;
     gap: 28px;
-  }
-
-  .text-link {
-    position: relative;
-    color: var(--ink);
-    font-weight: 700;
-    font-size: 17px;
-    text-decoration: none;
-    padding-bottom: 6px;
-  }
-
-  .text-link::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 2px;
-    background: var(--y);
-    transform-origin: right;
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .text-link:hover::after {
-    transform: scaleX(0);
   }
 
   /* ================= CLIP PHOTO ================= */
@@ -778,175 +671,6 @@ const marqueeWords = [
     background: var(--deep);
   }
 
-  /* ================= UPDATES ================= */
-  .u-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--line);
-  }
-
-  .u-row {
-    display: grid;
-    grid-template-columns: 120px minmax(0, 1fr) 120px 40px;
-    align-items: center;
-    gap: 20px;
-    padding: 26px 4px;
-    border-bottom: 1px solid var(--line);
-    color: var(--ink);
-    text-decoration: none;
-    position: relative;
-    transition: padding 0.4s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s;
-  }
-
-  .u-row:hover {
-    padding-left: 20px;
-    color: var(--y);
-  }
-
-  .u-row time {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--mute);
-  }
-
-  .u-title {
-    font-family: var(--disp);
-    font-style: italic;
-    font-weight: 800;
-    font-size: clamp(24px, 2.8vw, 38px);
-    line-height: 1.05;
-  }
-
-  .u-cat {
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--mute);
-  }
-
-  .u-arrow {
-    font-size: 24px;
-    color: var(--y);
-    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .u-row:hover .u-arrow {
-    transform: translateX(6px);
-  }
-
-  .u-thumb {
-    display: none;
-  }
-
-  .hover-media {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 340px;
-    aspect-ratio: 4 / 3;
-    border-radius: 14px;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 40;
-    visibility: hidden;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
-  }
-
-  .hover-media img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0;
-    transform: scale(1.12);
-    transition: opacity 0.35s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .hover-media :global(img.active) {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  /* ================= FINAL CTA ================= */
-  .final {
-    padding-top: clamp(90px, 12vw, 170px);
-    padding-bottom: clamp(90px, 12vw, 170px);
-  }
-
-  .final-title {
-    font-size: clamp(54px, 10vw, 170px);
-    line-height: 0.88;
-    margin-bottom: clamp(36px, 5vw, 64px);
-  }
-
-  .final-title span {
-    color: var(--y);
-  }
-
-  .final-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-  }
-
-  .final-card {
-    position: relative;
-    display: grid;
-    gap: 10px;
-    padding: clamp(26px, 3.5vw, 44px);
-    border-radius: var(--radius-lg);
-    background: var(--y);
-    color: var(--deep);
-    text-decoration: none;
-    min-height: 240px;
-    align-content: end;
-    overflow: hidden;
-  }
-
-  .final-card.alt {
-    background: var(--card);
-    color: var(--ink);
-    border: 1px solid var(--line);
-  }
-
-  .final-card span {
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    opacity: 0.75;
-  }
-
-  .final-card.alt span {
-    color: var(--y);
-    opacity: 1;
-  }
-
-  .final-card b {
-    font-family: var(--disp);
-    font-style: italic;
-    font-weight: 800;
-    font-size: clamp(32px, 3.6vw, 52px);
-    line-height: 1;
-    max-width: 14ch;
-  }
-
-  .final-card i {
-    position: absolute;
-    top: clamp(22px, 3vw, 36px);
-    right: clamp(22px, 3vw, 36px);
-    font-style: normal;
-    font-size: 34px;
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .final-card:hover i {
-    transform: translate(6px, -6px) rotate(-45deg);
-  }
-
   /* ================= RESPONSIVE ================= */
   @media (max-width: 899px) {
     .hscroll {
@@ -990,17 +714,12 @@ const marqueeWords = [
       top: 26%;
     }
 
-    .concept-tag {
-      left: var(--gutter);
-      right: auto;
-    }
 
     .scroll-cue {
       display: none;
     }
 
-    .legacy-grid,
-    .final-grid {
+    .legacy-grid {
       grid-template-columns: minmax(0, 1fr);
     }
 
@@ -1008,26 +727,6 @@ const marqueeWords = [
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .u-row {
-      grid-template-columns: 72px minmax(0, 1fr);
-      gap: 14px;
-    }
-
-    .u-row time,
-    .u-cat,
-    .u-arrow {
-      display: none;
-    }
-
-    .u-thumb {
-      display: block;
-      width: 72px;
-      height: 56px;
-      object-fit: cover;
-      border-radius: 8px;
-      grid-row: 1;
-      grid-column: 1;
-    }
   }
 </style>
 
@@ -1102,7 +801,7 @@ const marqueeWords = [
     if (title) {
       const split = SplitText.create(title, { type: 'lines', mask: 'lines', linesClass: 'split-line' });
       gsap.set(title, { autoAlpha: 1 });
-      tl.from(split.lines, { yPercent: 115, duration: 1.25, stagger: 0.09 }, 0.4);
+      tl.from(split.lines, { yPercent: 140, duration: 1.25, stagger: 0.09 }, 0.4);
     }
 
     tl.fromTo(
