@@ -8,12 +8,15 @@ interface Props {
   title?: string;
   description?: string;
   ogImage?: string;
+  /** Opt this page into the motion layer (smooth scroll, reveals, cursor). */
+  motion?: boolean;
 }
 
 const {
   title,
   description = site.description,
   ogImage = '/og-image.jpg',
+  motion = false,
 } = Astro.props;
 
 const pageTitle = title ? `${title} · ${site.name}` : `${site.name} — ${site.fullName}`;
@@ -30,6 +33,25 @@ const ogImageURL = new URL(ogImage, Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
     <link rel="icon" type="image/png" href="/favicon.png" />
+
+    {
+      motion && (
+        <script is:inline>
+          (function () {
+            var html = document.documentElement;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            html.classList.add('motion');
+            try {
+              if (sessionStorage.getItem('umsem-intro') === '1') html.classList.add('intro-seen');
+            } catch (e) {}
+            // Failsafe: if the motion script never runs, show the content anyway
+            setTimeout(function () {
+              if (!window.__motionReady) html.classList.remove('motion');
+            }, 5000);
+          })();
+        </script>
+      )
+    }
 
     <!-- Open Graph / Social -->
     <meta property="og:type" content="website" />
@@ -53,6 +75,7 @@ const ogImageURL = new URL(ogImage, Astro.site);
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
+    {motion && <div class="scroll-progress" data-scroll-progress aria-hidden="true" />}
     <Navbar currentPath={Astro.url.pathname} />
     <main id="main-content">
       <slot />

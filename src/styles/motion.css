@@ -1,0 +1,204 @@
+/* Motion layer styles. Only loaded on pages that opt in to motion. */
+@import 'lenis/dist/lenis.css';
+
+/* ---------- Hide animated elements until JS takes over (only when motion is on) ---------- */
+.motion [data-split],
+.motion [data-reveal],
+.motion [data-reveal-stagger],
+.motion [data-reveal-stagger] > *,
+.motion [data-hero-title],
+.motion [data-hero-fade],
+.motion [data-hero-pit],
+.motion [data-hero-word] {
+  visibility: hidden;
+}
+
+.split-line {
+  padding-bottom: 0.04em;
+}
+
+/* Magnetic elements: GSAP owns transform, so drop the CSS hover lift */
+.motion [data-magnetic] {
+  transition-property: background-color, border-color, color;
+}
+
+.motion [data-magnetic]:hover {
+  transform: none;
+}
+
+/* ---------- Scroll progress ---------- */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 80;
+  background: var(--y);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+/* ---------- Custom cursor (fine pointers only) ---------- */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--y);
+}
+
+.cursor-ring {
+  width: 38px;
+  height: 38px;
+  border: 1.5px solid rgba(244, 244, 242, 0.55);
+  display: grid;
+  place-items: center;
+  transition:
+    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s,
+    border-color 0.35s;
+}
+
+.cursor-ring.is-hover {
+  width: 64px;
+  height: 64px;
+  border-color: var(--y);
+  background: rgba(241, 201, 26, 0.08);
+}
+
+.cursor-ring.has-label {
+  width: 92px;
+  height: 92px;
+  background: var(--y);
+  border-color: var(--y);
+}
+
+.cursor-ring.is-down {
+  width: 30px;
+  height: 30px;
+}
+
+.cursor-label {
+  font: 700 13px var(--body);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--deep);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.cursor-ring.has-label .cursor-label {
+  opacity: 1;
+}
+
+/* ---------- Preloader ---------- */
+[data-preloader] {
+  display: none;
+}
+
+.motion:not(.intro-seen) [data-preloader] {
+  display: flex;
+}
+
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: var(--deep);
+  color: var(--ink);
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(20px, 4vw, 44px) var(--gutter);
+}
+
+.preloader::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -14px;
+  height: 14px;
+  background: conic-gradient(#fff 25%, #1d1d1d 0 50%, #fff 0 75%, #1d1d1d 0) 0 0 / 14px 14px;
+}
+
+.pre-top,
+.pre-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.pre-top img {
+  height: 44px;
+  width: auto;
+}
+
+.pre-count {
+  font-family: var(--disp);
+  font-style: italic;
+  font-weight: 800;
+  font-size: clamp(110px, 24vw, 340px);
+  line-height: 0.82;
+  color: var(--y);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pre-count small {
+  font-size: 0.22em;
+  color: var(--ink);
+  margin-left: 0.1em;
+}
+
+.pre-bar-wrap {
+  height: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  margin-top: 18px;
+  overflow: hidden;
+}
+
+.pre-bar {
+  height: 100%;
+  background: var(--y);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
+
+/* ---------- Velocity marquee ---------- */
+.marquee {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.marquee-track {
+  display: inline-flex;
+  will-change: transform;
+}
+
+.marquee-track > span {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
