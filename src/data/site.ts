@@ -13,9 +13,10 @@ export const site = {
   shortLocation: 'Kuala Lumpur, Malaysia',
   email: 'umsem40@gmail.com',
   season: 'Season 2026/27',
-  raceEvent: 'Shell Eco-marathon Asia-Pacific & Middle East, Qatar',
-  // Update to exact competition start date once Shell publishes official dates
-  raceTargetDate: '2027-02-01',
+  raceEvent: 'Shell Eco-marathon United States, Indianapolis Motor Speedway',
+  // Official dates from shellecomarathon.com (Shell notes they are subject to change)
+  raceTargetDate: '2027-04-06',
+  raceEndDate: '2027-04-10',
   socials: {
     linkedin: {
       label: 'LinkedIn · umsem',

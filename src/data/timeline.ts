@@ -22,14 +22,14 @@ export const milestones: Milestone[] = [
     what: 'Preliminary technical report and registration submitted',
   },
   {
-    end: '2027-01-15',
-    when: 'Dec 2026–Jan 2027',
-    what: 'Final assembly, testing and shipping the car',
+    end: '2027-03-15',
+    when: 'Dec 2026–Mar 2027',
+    what: 'Final assembly, testing and shipping the car to the US',
   },
   {
-    end: '2027-02-28',
-    when: 'Jan–Feb 2027',
-    what: 'Race days in Qatar',
+    end: '2027-04-10',
+    when: '6–10 Apr 2027',
+    what: 'Race days at Indianapolis Motor Speedway, USA',
     isFinish: true,
   },
 ];

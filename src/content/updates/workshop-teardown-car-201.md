@@ -12,7 +12,7 @@ Every new Shell Eco-marathon car starts by learning from the last one. Over seve
 ### What the teardown taught us
 
 - **Packaging & weight distribution**: Measuring real clearances inside the shell helped Chassis & Body refine the 2027 CAD layout and trim unnecessary structural mass.
-- **Steering & braking access**: Servicing the front hubs and linkages highlighted where quick-access fasteners will save crucial minutes during technical inspection in Qatar.
+- **Steering & braking access**: Servicing the front hubs and linkages highlighted where quick-access fasteners will save crucial minutes during technical inspection in Indianapolis.
 - **Electrical integration**: Mapping legacy cable runs allowed Motor Control & Circuitry and Energy & Power to plan cleaner routing with shorter high-current paths.
 
 With baseline measurements locked in, all six technical departments are moving into full fabrication and component testing for the 2026/27 season.

@@ -149,7 +149,7 @@ export const adminDepartments: DepartmentInfo[] = [
 export const prototypeSpecs = [
   { label: 'Competition Class', value: 'Prototype', note: 'Ultra-aerodynamic 3-wheel class' },
   { label: 'Energy Category', value: 'Battery-Electric', note: 'Lithium pack + custom BMS' },
-  { label: 'Target Competition', value: 'SEM 2027', note: 'Asia-Pacific & Middle East, Qatar' },
+  { label: 'Target Competition', value: 'SEM 2027', note: 'United States · Indianapolis, April 2027' },
   { label: 'Body Construction', value: 'Composite Shell', note: 'Carbon fibre / lightweight aero body' },
   { label: 'Control Architecture', value: 'Custom MCU & VCU', note: 'With live pit-wall telemetry' },
   { label: 'Legacy Benchmark', value: '89.1 km/kWh', note: '2012 Team UMech (Hydrogen, 2nd place)' },

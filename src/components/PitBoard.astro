@@ -10,6 +10,7 @@ const serializedMilestones = JSON.stringify(milestones);
   aria-label="Season status"
   data-milestones={serializedMilestones}
   data-race-date={site.raceTargetDate}
+  data-race-end={site.raceEndDate}
 >
   <div class="pit-top">
     <div class="k">{site.season} · now</div>
@@ -19,7 +20,7 @@ const serializedMilestones = JSON.stringify(milestones);
   <div class="row">
     <div>
       <b>Next</b>
-      <span id="pitNext">Race days in Qatar</span>
+      <span id="pitNext">Race days at Indianapolis Motor Speedway, USA</span>
     </div>
     <div>
       <b>Race</b>
@@ -118,6 +119,7 @@ const serializedMilestones = JSON.stringify(milestones);
   document.querySelectorAll<HTMLElement>('.pit[data-milestones]').forEach((pit) => {
     const raw = pit.dataset.milestones;
     const raceDateRaw = pit.dataset.raceDate;
+    const raceEndRaw = pit.dataset.raceEnd || raceDateRaw;
     if (!raw) return;
 
     const list: Array<{ end: string; what: string }> = JSON.parse(raw);
@@ -148,11 +150,13 @@ const serializedMilestones = JSON.stringify(milestones);
     if (pitCountdown && raceDateRaw) {
       const [ry, rm, rd] = raceDateRaw.split('-').map(Number);
       const target = new Date(ry, rm - 1, rd);
+      const [ey, em, ed] = (raceEndRaw || raceDateRaw).split('-').map(Number);
+      const raceEnd = new Date(ey, em - 1, ed);
       const diffDays = Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
       if (diffDays > 0) {
-        pitCountdown.textContent = `${diffDays} days to race window`;
-      } else if (diffDays >= -28) {
-        pitCountdown.textContent = 'Race window live';
+        pitCountdown.textContent = `${diffDays} days to race week`;
+      } else if (today <= raceEnd) {
+        pitCountdown.textContent = 'Race week live';
       } else {
         pitCountdown.textContent = '2027 Season wrapped';
       }
