@@ -17,7 +17,7 @@ function isActive(href: string) {
 
 <header class="nav" id="site-nav">
   <div class="nav-inner">
-    <a class="brand" href="/" aria-label="UM-SEM home">
+    <a class="brand" href="/" aria-label="UM-SEM home" data-transition-label="UM-SEM">
       <Image
         src={logo}
         alt="UM-SEM, Universiti Malaya Shell Eco-marathon Team"
@@ -27,7 +27,6 @@ function isActive(href: string) {
       />
       <span class="brand-text">
         <b>UM-SEM</b>
-        <small>Universiti Malaya</small>
       </span>
     </a>
 
@@ -129,18 +128,9 @@ function isActive(href: string) {
     font-family: var(--disp);
     font-style: italic;
     font-weight: 800;
-    font-size: 24px;
+    font-size: 26px;
     letter-spacing: 0.01em;
     color: var(--ink);
-  }
-
-  .brand-text small {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--mute);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    margin-top: 2px;
   }
 
   .nav-links {
@@ -271,10 +261,6 @@ function isActive(href: string) {
   @media (max-width: 480px) {
     .brand img {
       height: 40px;
-    }
-
-    .brand-text small {
-      display: none;
     }
 
     .mobile-actions {
