@@ -28,18 +28,17 @@ const tierCols = ['premium', 'diamond', 'platinum', 'gold'] as const;
   >
     <Fragment slot="title">Put your brand on <span>the 2027 grid.</span></Fragment>
     <Fragment slot="actions">
-      <a class="btn fill" href="/contact?topic=sponsorship" data-magnetic="0.3">Talk to our team</a>
-      <a class="btn ghost" href="#tiers" data-magnetic="0.3">See tiers</a>
+      <a class="btn fill" href="/contact?topic=sponsorship">Talk to our team</a>
+      <a class="btn ghost" href="#tiers">See tiers</a>
       {
         site.sponsorshipDeckUrl ? (
-          <a class="btn ghost" href={site.sponsorshipDeckUrl} download data-magnetic="0.3">
+          <a class="btn ghost" href={site.sponsorshipDeckUrl} download>
             Download deck (PDF)
           </a>
         ) : (
           <a
             class="btn ghost"
             href={`mailto:${site.email}?subject=UM-SEM%202027%20Sponsorship%20Deck%20Request`}
-            data-magnetic="0.3"
           >
             Request the deck
           </a>
@@ -268,10 +267,10 @@ const tierCols = ['premium', 'diamond', 'platinum', 'gold'] as const;
           or a technical visit.
         </p>
         <div class="cta-actions" data-reveal>
-          <a class="btn dark" href="/contact?topic=sponsorship" data-magnetic="0.3">
+          <a class="btn dark" href="/contact?topic=sponsorship">
             Contact Industrial Relations
           </a>
-          <a class="btn outline-dark" href={`mailto:${site.email}`} data-magnetic="0.3">{site.email}</a>
+          <a class="btn outline-dark" href={`mailto:${site.email}`}>{site.email}</a>
         </div>
       </div>
     </div>

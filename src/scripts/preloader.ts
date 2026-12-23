@@ -42,17 +42,17 @@ export async function runPreloader(waitFor: Promise<unknown>): Promise<void> {
     if (bar) bar.style.transform = `scaleX(${obj.v / 100})`;
   };
 
-  const ready = Promise.race([waitFor, new Promise((r) => setTimeout(r, 4500))]);
+  const ready = Promise.race([waitFor, new Promise((r) => setTimeout(r, 1200))]);
 
   await new Promise<void>((resolve) => {
     gsap.to(obj, {
       v: 82,
-      duration: 1.4,
+      duration: 0.65,
       ease: 'power2.inOut',
       onUpdate: render,
       onComplete: () => {
         ready.then(() => {
-          gsap.to(obj, { v: 100, duration: 0.45, ease: 'power2.out', onUpdate: render, onComplete: resolve });
+          gsap.to(obj, { v: 100, duration: 0.2, ease: 'power2.out', onUpdate: render, onComplete: resolve });
         });
       },
     });
@@ -71,11 +71,11 @@ export async function runPreloader(waitFor: Promise<unknown>): Promise<void> {
       .to(el.querySelectorAll('[data-pre-fade]'), {
         y: -24,
         autoAlpha: 0,
-        duration: 0.45,
-        stagger: 0.04,
+        duration: 0.2,
+        stagger: 0.025,
         ease: 'power2.in',
       })
-      .to(el, { yPercent: -100, duration: 1.05, ease: 'expo.inOut' }, '-=0.1')
-      .add(markIntroDone, '-=0.6');
+      .to(el, { yPercent: -100, duration: 0.45, ease: 'power2.inOut' }, '-=0.05')
+      .add(markIntroDone, '-=0.15');
   });
 }

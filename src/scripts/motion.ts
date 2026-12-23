@@ -15,7 +15,6 @@
  *   data-scrub-words      Paragraph words light up as you scroll through it
  *   data-hscroll          Pinned horizontal scroll section (desktop) with [data-hscroll-track]
  *   data-hover-list       Rows that show a floating image ([data-hover-media]) following the cursor
- *   data-magnetic="0.3"   Element is pulled toward the cursor
  *   data-cursor="Read"    Custom cursor shows a label over this element
  *   data-scroll-progress  Bar that fills with page scroll progress
  *   data-page-hero        Subpage header: plays an intro once the page is revealed, using
@@ -29,6 +28,7 @@ import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 export { gsap, ScrollTrigger, SplitText };
 
@@ -81,7 +81,7 @@ export function initMotion(): Lenis | null {
     return null;
   }
 
-  lenis = new Lenis({ lerp: 0.09, anchors: { offset: -84 } });
+  lenis = new Lenis({ lerp: 0.14 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis?.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
@@ -110,15 +110,14 @@ export function initMotion(): Lenis | null {
 
   if (hasFinePointer()) {
     initCursor();
-    initMagnetic();
     initHoverList();
   }
 
   initDialogLock();
   initLayoutRefresh();
 
-  document.fonts?.ready.then(() => ScrollTrigger.refresh());
-  window.addEventListener('load', () => ScrollTrigger.refresh());
+  document.fonts?.ready.then(() => ScrollTrigger.refresh(true));
+  window.addEventListener('load', () => ScrollTrigger.refresh(true));
 
   return lenis;
 }
@@ -143,9 +142,8 @@ function initPageTransitions() {
     }
     curtainPromise = new Promise((resolve) => {
       gsap
-        .timeline({ delay: 0.05 })
-        .to(curtain, { yPercent: -100, duration: 0.85, ease: 'expo.inOut' })
-        .add(resolve, '-=0.45')
+        .timeline({ onComplete: resolve })
+        .to(curtain, { yPercent: -100, duration: 0.3, ease: 'power2.inOut' })
         .set(curtain, { autoAlpha: 0, yPercent: 100 });
     });
   }
@@ -153,7 +151,7 @@ function initPageTransitions() {
   let leaving = false;
 
   document.addEventListener('click', (e) => {
-    if (leaving || e.defaultPrevented || e.button !== 0) return;
+    if (e.defaultPrevented || e.button !== 0) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = (e.target as Element | null)?.closest<HTMLAnchorElement>('a[href]');
     if (!a) return;
@@ -162,25 +160,39 @@ function initPageTransitions() {
 
     const url = new URL(a.href, location.href);
     if (url.origin !== location.origin) return;
-    // Same page (incl. #anchors): let Lenis / the browser handle it
-    if (url.pathname === location.pathname && url.search === location.search) return;
+    if (leaving) {
+      e.preventDefault();
+      return;
+    }
+    // Keep native fragment history and focus, and release any in-flight wheel scroll.
+    if (url.pathname === location.pathname && url.search === location.search) {
+      if (url.hash || a.getAttribute('href')?.startsWith('#')) lenis?.reset();
+      return;
+    }
 
     e.preventDefault();
     leaving = true;
-    try {
-      sessionStorage.setItem(TRANSITION_KEY, '1');
-    } catch {
-      /* ignore */
-    }
     if (label) {
       label.textContent = (a.dataset.transitionLabel || a.textContent || '').trim().slice(0, 40);
     }
-    lenis?.stop();
+    lenis?.reset();
+    lenis?.lock();
     gsap
-      .timeline({ onComplete: () => location.assign(url.href) })
+      .timeline()
       .set(curtain, { autoAlpha: 1, yPercent: 100 })
-      .to(curtain, { yPercent: 0, duration: 0.6, ease: 'expo.inOut' })
-      .fromTo(label, { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: 'power3.out' }, 0.3);
+      .to(curtain, { yPercent: 0, duration: 0.24, ease: 'power2.inOut' })
+      .call(
+        () => {
+          try {
+            sessionStorage.setItem(TRANSITION_KEY, '1');
+          } catch {
+            /* ignore */
+          }
+          location.assign(url.href);
+        },
+        [],
+        '+=0.2'
+      );
   });
 
   // Coming back via the back/forward cache: the page was frozen mid-transition
@@ -189,7 +201,8 @@ function initPageTransitions() {
     leaving = false;
     gsap.set(curtain, { autoAlpha: 0, yPercent: 100 });
     if (label) label.textContent = '';
-    lenis?.start();
+    lenis?.unlock();
+    lenis?.reset();
   });
 }
 
@@ -225,7 +238,7 @@ function initPageIntro() {
 
     const fades = hero.querySelectorAll('[data-intro]');
     if (fades.length) {
-      tl.fromTo(fades, { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 1.05, stagger: 0.07 }, 0.45);
+      tl.fromTo(fades, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.55, stagger: 0.04 }, 0.1);
     }
   });
 }
@@ -244,16 +257,14 @@ function initDialogLock() {
 /** Filters, accordions and lazy images change page height: keep trigger positions in sync. */
 function initLayoutRefresh() {
   let last = document.body.scrollHeight;
-  let timer = 0;
+  ScrollTrigger.addEventListener('refresh', () => {
+    last = document.body.scrollHeight;
+  });
   new ResizeObserver(() => {
-    window.clearTimeout(timer);
-    timer = window.setTimeout(() => {
-      const h = document.body.scrollHeight;
-      if (Math.abs(h - last) < 2) return;
-      last = h;
-      ScrollTrigger.refresh();
-      last = document.body.scrollHeight;
-    }, 180);
+    const height = document.body.scrollHeight;
+    if (Math.abs(height - last) < 2) return;
+    last = height;
+    ScrollTrigger.refresh(true);
   }).observe(document.body);
 }
 
@@ -398,14 +409,21 @@ function initMarquees() {
     let x = 0;
     let dir = 1;
 
-    gsap.ticker.add((_time, deltaTime) => {
+    const setPosition = gsap.quickSetter(track, 'xPercent');
+    const tick = (_time: number, deltaTime: number) => {
       const dt = Math.min(deltaTime, 50);
       const v = lenis?.velocity ?? 0;
       if (Math.abs(v) > 0.1) dir = Math.sign(v);
       const speed = (0.035 + Math.min(Math.abs(v) * 0.02, 0.6)) * base * dir;
       x = wrap(x - speed * dt * 0.1);
-      gsap.set(track, { xPercent: x });
+      setPosition(x);
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) gsap.ticker.add(tick);
+      else gsap.ticker.remove(tick);
     });
+    observer.observe(el);
   });
 }
 
@@ -427,7 +445,8 @@ function initScrubWords() {
 
 function initHorizontalScroll() {
   const mm = gsap.matchMedia();
-  mm.add('(min-width: 900px)', () => {
+  mm.add('(min-width: 900px) and (hover: hover) and (pointer: fine)', () => {
+    const listeners = new AbortController();
     document.querySelectorAll<HTMLElement>('[data-hscroll]').forEach((section) => {
       const track = section.querySelector<HTMLElement>('[data-hscroll-track]');
       const bar = section.querySelector<HTMLElement>('[data-hscroll-bar]');
@@ -441,14 +460,24 @@ function initHorizontalScroll() {
           start: 'top top',
           end: () => `+=${distance()}`,
           pin: true,
-          scrub: 1,
+          scrub: true,
           invalidateOnRefresh: true,
           anticipatePin: 1,
         },
       });
       tl.to(track, { x: () => -distance(), ease: 'none' }, 0);
       if (bar) tl.fromTo(bar, { scaleX: 0 }, { scaleX: 1, ease: 'none' }, 0);
+
+      // The final link is clipped until the pinned track reaches the end.
+      track.addEventListener('focusin', (event) => {
+        const link = event.target as HTMLElement;
+        if (link.getBoundingClientRect().right > section.getBoundingClientRect().right) {
+          const trigger = tl.scrollTrigger;
+          if (trigger) lenis?.scrollTo(trigger.end, { immediate: true });
+        }
+      }, { signal: listeners.signal });
     });
+    return () => listeners.abort();
   });
 }
 
@@ -481,24 +510,6 @@ function initHoverList() {
 
     list.addEventListener('pointerleave', () => {
       gsap.to(media, { autoAlpha: 0, scale: 0.8, duration: 0.35, ease: 'power2.in', overwrite: 'auto' });
-    });
-  });
-}
-
-function initMagnetic() {
-  document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
-    const strength = parseFloat(el.dataset.magnetic || '0.3');
-    const xTo = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3' });
-    const yTo = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3' });
-
-    el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      xTo((e.clientX - (r.left + r.width / 2)) * strength);
-      yTo((e.clientY - (r.top + r.height / 2)) * strength);
-    });
-
-    el.addEventListener('pointerleave', () => {
-      gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: 'elastic.out(1, 0.4)', overwrite: true });
     });
   });
 }

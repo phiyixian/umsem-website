@@ -183,11 +183,7 @@ p {
   cursor: pointer;
   background: transparent;
   color: var(--y);
-  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.btn:hover {
-  transform: translateY(-2px);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .btn.fill {

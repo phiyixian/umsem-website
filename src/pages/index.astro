@@ -72,8 +72,8 @@ const marqueeWords = [
           the United States in April 2027.
         </p>
         <div class="cta" data-hero-fade>
-          <a class="btn fill" href="/sponsors" data-magnetic="0.35">Partner with us</a>
-          <a class="btn ghost" href="/car" data-magnetic="0.35">Explore the car</a>
+          <a class="btn fill" href="/sponsors">Partner with us</a>
+          <a class="btn ghost" href="/car">Explore the car</a>
         </div>
       </div>
       <div class="hero-pit" data-hero-pit>
@@ -139,7 +139,7 @@ const marqueeWords = [
       <div class="hs-progress" aria-hidden="true"><span data-hscroll-bar></span></div>
     </div>
 
-    <div class="hs-track" data-hscroll-track>
+    <div class="hs-track" data-hscroll-track data-lenis-prevent-horizontal>
       {
         technicalDepartments.map((d, i) => (
           <article class="hs-card">
@@ -224,7 +224,7 @@ const marqueeWords = [
         <div>
           <h2 data-split>Latest updates</h2>
         </div>
-        <a class="btn ghost" href="/updates" data-magnetic="0.3">All updates</a>
+        <a class="btn ghost" href="/updates">All updates</a>
       </div>
 
       <ul class="u-list" data-reveal-stagger>
@@ -495,7 +495,7 @@ const marqueeWords = [
   .hscroll {
     background: var(--deep);
     padding: calc(var(--nav-h) + 40px) 0 60px;
-    overflow: hidden;
+    overflow: clip;
   }
 
   .hs-head {
@@ -511,6 +511,7 @@ const marqueeWords = [
   }
 
   .hs-progress {
+    display: none;
     flex: 0 0 min(260px, 30vw);
     height: 3px;
     background: rgba(255, 255, 255, 0.1);
@@ -529,7 +530,9 @@ const marqueeWords = [
     display: flex;
     gap: 20px;
     padding: 0 var(--gutter);
-    will-change: transform;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
   }
 
   .hs-card {
@@ -543,6 +546,7 @@ const marqueeWords = [
     flex-direction: column;
     position: relative;
     overflow: hidden;
+    scroll-snap-align: start;
   }
 
   .hs-num {
@@ -672,30 +676,29 @@ const marqueeWords = [
   }
 
   /* ================= RESPONSIVE ================= */
+  @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+    :global(.motion) .hs-track {
+      overflow: visible;
+      will-change: transform;
+    }
+
+    :global(.motion) .hs-progress {
+      display: block;
+    }
+  }
+
   @media (max-width: 899px) {
     .hscroll {
       padding-top: 70px;
     }
 
     .hs-track {
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
       padding-bottom: 12px;
-      scrollbar-width: none;
-    }
-
-    .hs-track::-webkit-scrollbar {
-      display: none;
     }
 
     .hs-card {
       flex-basis: min(82vw, 380px);
-      scroll-snap-align: start;
       min-height: 440px;
-    }
-
-    .hs-progress {
-      display: none;
     }
   }
 
@@ -731,12 +734,11 @@ const marqueeWords = [
 </style>
 
 <script>
-  import { initMotion, whenIntroDone, gsap, ScrollTrigger, SplitText, prefersReducedMotion } from '../scripts/motion';
+  import { initMotion, whenIntroDone, gsap, ScrollTrigger, SplitText } from '../scripts/motion';
   import { runPreloader } from '../scripts/preloader';
   import type { HeroCarAPI } from '../scripts/heroCar';
 
   const lenis = initMotion();
-  const reduced = prefersReducedMotion();
   const motionOn = document.documentElement.classList.contains('motion');
 
   const hero = document.querySelector<HTMLElement>('[data-hero]');
@@ -747,7 +749,7 @@ const marqueeWords = [
     if (!canvas) return null;
     try {
       const { mountHeroCar } = await import('../scripts/heroCar');
-      return mountHeroCar(canvas, { reduced });
+      return mountHeroCar(canvas, { reduced: !motionOn });
     } catch (err) {
       console.warn('[UM-SEM] 3D hero unavailable, using photo fallback.', err);
       hero?.classList.add('no-webgl');
@@ -756,35 +758,28 @@ const marqueeWords = [
   })();
 
   runPreloader(carReady);
+  if (motionOn) whenIntroDone(playHeroIntro);
 
   carReady.then((car) => {
-    if (!hero) return;
+    if (!hero || !car || !motionOn) return;
 
     // Scroll velocity + hero progress feed the 3D scene
-    if (car) {
-      lenis?.on('scroll', () => {
-        car.state.velocity = lenis.velocity;
-      });
-      ScrollTrigger.create({
-        trigger: hero,
-        start: 'top top',
-        end: 'bottom top',
-        scrub: true,
-        onUpdate: (self) => {
-          car.state.progress = self.progress;
-        },
-      });
-    }
+    lenis?.on('scroll', () => {
+      car.state.velocity = lenis.velocity;
+    });
+    ScrollTrigger.create({
+      trigger: hero,
+      start: 'top top',
+      end: 'bottom top',
+      onUpdate: (self) => {
+        car.state.progress = self.progress;
+      },
+    });
 
-    if (!motionOn) {
-      if (car) car.state.intro = 1;
-      return;
-    }
-
-    whenIntroDone(() => playHeroIntro(car));
+    whenIntroDone(() => gsap.to(car.state, { intro: 1, duration: 2.6, ease: 'power3.out' }));
   });
 
-  function playHeroIntro(car: HeroCarAPI | null) {
+  function playHeroIntro() {
     if (!hero) return;
     const title = hero.querySelector<HTMLElement>('[data-hero-title]');
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
@@ -796,8 +791,6 @@ const marqueeWords = [
       0
     );
 
-    if (car) tl.to(car.state, { intro: 1, duration: 2.6, ease: 'power3.out' }, 0.05);
-
     if (title) {
       const split = SplitText.create(title, { type: 'lines', mask: 'lines', linesClass: 'split-line' });
       gsap.set(title, { autoAlpha: 1 });
@@ -806,9 +799,9 @@ const marqueeWords = [
 
     tl.fromTo(
       hero.querySelectorAll('[data-hero-fade]'),
-      { autoAlpha: 0, y: 26 },
-      { autoAlpha: 1, y: 0, duration: 1.1, stagger: 0.08 },
-      0.75
+      { autoAlpha: 0, y: 16 },
+      { autoAlpha: 1, y: 0, duration: 0.55, stagger: 0.04 },
+      0.2
     );
     tl.fromTo(
       hero.querySelector('[data-hero-pit]'),
