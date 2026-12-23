@@ -1,0 +1,679 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Marquee from '../components/Marquee.astro';
+import CarZoneDiagram from '../components/CarZoneDiagram.astro';
+import {
+  sponsors,
+  whyPartner,
+  tiers,
+  benefitMatrix,
+  inKindCategories,
+  partnershipTypes,
+} from '../data/sponsors';
+import { site } from '../data/site';
+
+const tierCols = ['premium', 'diamond', 'platinum', 'gold'] as const;
+---
+
+<BaseLayout
+  title="Partner With Us"
+  description="Sponsor UM-SEM's 2027 Shell Eco-marathon battery-electric prototype through cash tiers, in-kind materials, or industry partnerships."
+>
+  <PageHero
+    word="PARTNER"
+    index="04"
+    lede="Your support goes straight into the car, the tools and the students building it. Sponsorship can be cash or in kind, valued at its total worth, and every partner receives a certificate of appreciation."
+  >
+    <Fragment slot="title">Put your brand on <span>the 2027 grid.</span></Fragment>
+    <Fragment slot="actions">
+      <a class="btn fill" href="/contact?topic=sponsorship">Talk to our team</a>
+      <a class="btn ghost" href="#tiers">See tiers</a>
+      {
+        site.sponsorshipDeckUrl ? (
+          <a class="btn ghost" href={site.sponsorshipDeckUrl} download>
+            Download deck (PDF)
+          </a>
+        ) : (
+          <a
+            class="btn ghost"
+            href={`mailto:${site.email}?subject=UM-SEM%202027%20Sponsorship%20Deck%20Request`}
+          >
+            Request the deck
+          </a>
+        )
+      }
+    </Fragment>
+  </PageHero>
+
+  <!-- ============ CURRENT PARTNERS ============ -->
+  <section class="band">
+    <div class="wrap-wide">
+      <div class="section-head">
+        <div>
+          <h2 class="display" data-split>Powered by <span>our partners</span></h2>
+        </div>
+        <p class="lede" data-reveal>
+          Organisations helping put Universiti Malaya back on the Shell Eco-marathon grid.
+        </p>
+      </div>
+
+      <div class="partner-grid" data-reveal-stagger>
+        {
+          sponsors.map((s) => {
+            const Card = s.url ? 'a' : 'div';
+            const linkProps = s.url
+              ? {
+                  href: s.url,
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                  'aria-label': `${s.name} website (opens in a new tab)`,
+                }
+              : {};
+
+            return (
+              <Card class="partner-card" {...linkProps}>
+                <div class="partner-logo">
+                  <Image src={s.img} alt="" height={68} loading="lazy" />
+                </div>
+                <div class="partner-meta">
+                  <b>{s.name}</b>
+                  {s.category && <span>{s.category}</span>}
+                </div>
+              </Card>
+            );
+          })
+        }
+        <a class="partner-card open-slot" href="/contact?topic=sponsorship" data-cursor="Talk">
+          <strong>Your logo here</strong>
+          <span>Join our 2026/27 partner grid &rarr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WHY PARTNER ============ -->
+  <section class="band deep">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2 class="display" data-split>Why industry backs <span>student racing</span></h2>
+        </div>
+      </div>
+      <ol class="rows" data-reveal-stagger>
+        {
+          whyPartner.map((item, i) => (
+            <li class="row-item">
+              <span class="row-num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{item.title}</h3>
+              <div class="row-body">
+                <p>{item.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <Marquee words={['Cash', 'In-kind', 'Technical partner', 'Mentorship', 'Media']} />
+
+  <!-- ============ TIERS ============ -->
+  <section class="band tiers-band" id="tiers">
+    <div class="wrap-wide">
+      <div class="section-head">
+        <div>
+          <h2 class="display" data-split>Sponsorship <span>tiers</span></h2>
+        </div>
+        <p class="lede" data-reveal>Pick a tier to preview its logo placement on the car below.</p>
+      </div>
+
+      <div class="tiers" data-reveal-stagger>
+        {
+          tiers.map((t, i) => (
+            <article class:list={['tier', { top: t.featured }]}>
+              <div class="tier-head">
+                <span class="tier-idx">{String(i + 1).padStart(2, '0')}</span>
+                {t.featured && <span class="tier-flag">Top tier</span>}
+              </div>
+              <div class="nm">{t.name}</div>
+              <div class="pr">
+                from <b>{t.price}</b>
+              </div>
+              <ul>
+                {t.bullets.map((b) => (
+                  <li>{b}</li>
+                ))}
+              </ul>
+              {t.spot && <div class="spot">{t.spot}</div>}
+              <a href="#placement" class="tier-preview-btn" data-select-tier={t.id}>
+                Preview car zones <span aria-hidden="true">&darr;</span>
+              </a>
+            </article>
+          ))
+        }
+      </div>
+
+      <!-- Benefit comparison matrix -->
+      <div class="matrix" data-reveal>
+        <table>
+          <thead>
+            <tr>
+              <th>Benefit</th>
+              <th class="c">Premium</th>
+              <th class="c">Diamond</th>
+              <th class="c">Platinum</th>
+              <th class="c">Gold</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              benefitMatrix.map((row) =>
+                'section' in row ? (
+                  <tr class="sec">
+                    <td colspan="5">{row.section}</td>
+                  </tr>
+                ) : (
+                  <tr>
+                    <td>{row.benefit}</td>
+                    {tierCols.map((col) => (
+                      <td class="c">
+                        {row[col] ? (
+                          <span class="ok" aria-label="Included">
+                            ✓
+                          </span>
+                        ) : (
+                          <span class="no" aria-label="Not included">
+                            –
+                          </span>
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                )
+              )
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Interactive Prototype Logo Zones -->
+      <div id="placement" data-reveal>
+        <CarZoneDiagram />
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ IN-KIND & PARTNERSHIPS ============ -->
+  <section class="band deep">
+    <div class="wrap-wide">
+      <div class="section-head">
+        <div>
+          <h2 class="display" data-split>In-kind <span>sponsorship</span></h2>
+        </div>
+        <p class="lede" data-reveal>
+          In-kind sponsors are recognised on our social media, featured in a sponsor poster and
+          receive a certificate of appreciation. We welcome other non-cash contributions too.
+        </p>
+      </div>
+      <div class="kind" data-reveal-stagger>
+        {
+          inKindCategories.map((cat) => (
+            <div class="kind-card">
+              <h3>{cat.title}</h3>
+              <ul>
+                {cat.items.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="section-head ptypes-head">
+        <div>
+          <h2 class="display" data-split>Industry <span>partnerships</span></h2>
+        </div>
+        <p class="lede" data-reveal>
+          A student team grows fastest with expert guidance. If cash sponsorship isn't the right
+          fit, partner with us in one of these ways.
+        </p>
+      </div>
+      <ol class="rows" data-reveal-stagger>
+        {
+          partnershipTypes.map((p, i) => (
+            <li class="row-item">
+              <span class="row-num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{p.title}</h3>
+              <div class="row-body">
+                <p>{p.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ CLOSING CTA ============ -->
+  <section class="band yellow closing">
+    <div class="wrap-wide">
+      <h2 class="closing-title" data-split>Let's build something efficient together.</h2>
+      <div class="closing-row">
+        <p data-reveal>
+          Drop our industrial relations team a message to discuss custom packages, in-kind support
+          or a technical visit.
+        </p>
+        <div class="cta-actions" data-reveal>
+          <a class="btn dark" href="/contact?topic=sponsorship">
+            Contact Industrial Relations
+          </a>
+          <a class="btn outline-dark" href={`mailto:${site.email}`}>{site.email}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Partners */
+  .partner-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .partner-card {
+    background: var(--card);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a.partner-card:hover .partner-meta b,
+  a.partner-card:focus-visible .partner-meta b {
+    text-decoration: underline;
+  }
+
+  .partner-logo {
+    background: #fff;
+    min-height: 160px;
+    padding: 24px;
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+
+  .partner-logo::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 7px;
+    background: repeating-linear-gradient(90deg, var(--y) 0 20px, #1d1d1d 20px 40px);
+  }
+
+  .partner-logo img {
+    max-height: 68px;
+    width: auto;
+    object-fit: contain;
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .partner-card:hover .partner-logo img {
+    transform: scale(1.08);
+  }
+
+  .partner-meta {
+    padding: 16px 18px;
+    display: grid;
+    gap: 2px;
+  }
+
+  .partner-meta b {
+    font-size: 16px;
+  }
+
+  .partner-meta span {
+    font-size: 13px;
+    color: var(--mute);
+  }
+
+  .partner-card.open-slot {
+    border: 2px dashed #6a6a6a;
+    background: transparent;
+    color: var(--ink);
+    text-decoration: none;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 24px;
+    gap: 6px;
+    min-height: 220px;
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+
+  .partner-card.open-slot:hover {
+    border-color: var(--y);
+    background: var(--y-dim);
+  }
+
+  .partner-card.open-slot strong {
+    font-family: var(--disp);
+    font-style: italic;
+    font-size: 34px;
+    line-height: 1;
+  }
+
+  .partner-card.open-slot span {
+    color: var(--y);
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  /* Tiers */
+  .tiers {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .tier {
+    border-radius: var(--radius-lg);
+    padding: 24px 22px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.3s, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tier:hover {
+    border-color: var(--y);
+    transform: translateY(-6px);
+  }
+
+  .tier-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 26px;
+  }
+
+  .tier-idx {
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--mute);
+  }
+
+  .tier-flag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--deep);
+    color: var(--y);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .tier .nm {
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: clamp(38px, 3.4vw, 52px);
+    line-height: 0.9;
+  }
+
+  .tier .pr {
+    font-size: 15px;
+    color: var(--mute);
+    margin: 8px 0 18px;
+  }
+
+  .tier .pr b {
+    color: var(--ink);
+    font-size: 22px;
+    white-space: nowrap;
+  }
+
+  .tier ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 15px;
+  }
+
+  .tier li {
+    margin: 4px 0;
+  }
+
+  .tier .spot {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--mute);
+  }
+
+  .tier-preview-btn {
+    margin-top: auto;
+    padding-top: 20px;
+    display: inline-flex;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--y);
+    text-decoration: none;
+  }
+
+  .tier-preview-btn span {
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tier-preview-btn:hover span {
+    transform: translateY(4px);
+  }
+
+  .tier.top {
+    background: var(--y);
+    color: var(--deep);
+    border-color: var(--y);
+  }
+
+  .tier.top .tier-idx,
+  .tier.top .pr,
+  .tier.top .spot {
+    color: #3a3200;
+  }
+
+  .tier.top .pr b,
+  .tier.top .tier-preview-btn {
+    color: var(--deep);
+  }
+
+  /* Matrix */
+  .matrix {
+    overflow-x: auto;
+    margin-bottom: 48px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--deep);
+  }
+
+  .matrix table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+  }
+
+  .matrix th,
+  .matrix td {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+
+  .matrix thead th {
+    background: var(--darker);
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 20px;
+  }
+
+  .matrix td.c,
+  .matrix th.c {
+    text-align: center;
+    width: 13%;
+  }
+
+  .matrix tbody tr:not(.sec):hover td {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .matrix tr.sec td {
+    background: #232323;
+    font-weight: 700;
+    color: var(--y);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .matrix tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .ok {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--y);
+    color: var(--deep);
+    font-weight: 800;
+    line-height: 22px;
+    font-size: 13px;
+  }
+
+  .no {
+    color: #666;
+  }
+
+  /* In-kind */
+  .kind {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: clamp(60px, 8vw, 110px);
+  }
+
+  .kind-card {
+    background: var(--card);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+  }
+
+  .kind-card h3 {
+    font-size: clamp(28px, 2.6vw, 38px);
+    margin-bottom: 12px;
+    color: var(--y);
+  }
+
+  .kind-card ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 15px;
+    color: var(--ink-soft);
+  }
+
+  .kind-card li {
+    padding: 8px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  /* Closing */
+  .closing {
+    padding-top: clamp(80px, 11vw, 150px);
+    padding-bottom: clamp(80px, 11vw, 150px);
+  }
+
+  .closing-title {
+    font-size: clamp(50px, 8.6vw, 140px);
+    line-height: 0.88;
+    max-width: 14ch;
+    margin-bottom: clamp(28px, 4vw, 48px);
+  }
+
+  .closing-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 22px 40px;
+  }
+
+  .closing-row p {
+    margin: 0;
+    font-size: 18px;
+    max-width: 46ch;
+  }
+
+  .cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .outline-dark {
+    color: var(--deep);
+    border-color: var(--deep);
+  }
+
+  .outline-dark:hover {
+    background: rgba(29, 29, 29, 0.1);
+  }
+
+  @media (max-width: 1080px) {
+    .partner-grid,
+    .tiers {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 760px) {
+    .kind {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .partner-grid,
+    .tiers {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .matrix table {
+      font-size: 13px;
+    }
+
+    .matrix th,
+    .matrix td {
+      padding: 9px 6px;
+    }
+
+    .matrix thead th {
+      font-size: 16px;
+    }
+  }
+</style>

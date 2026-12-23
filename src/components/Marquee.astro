@@ -1,0 +1,111 @@
+---
+/**
+ * Velocity marquee band: runs faster as you scroll and flips with scroll direction.
+ * variant: "yellow" (tilted yellow band), "outline" (outlined text on dark), "dark".
+ */
+interface Props {
+  words: string[];
+  variant?: 'yellow' | 'outline' | 'dark';
+  speed?: number;
+  tilt?: boolean;
+  label?: string;
+}
+
+const { words, variant = 'yellow', speed = 1, tilt = variant === 'yellow', label } = Astro.props;
+
+// Each copy must be wider than the viewport, so short lists are repeated
+const minItems = 6;
+const reps = Math.max(1, Math.ceil(minItems / Math.max(words.length, 1)));
+const items = Array.from({ length: reps }, () => words).flat();
+---
+
+<section
+  class:list={['mq', `mq-${variant}`, { tilt }, 'marquee']}
+  data-marquee={speed}
+  aria-label={label || words.join(', ')}
+>
+  <div class="marquee-track" data-marquee-track aria-hidden="true">
+    {
+      [0, 1].map(() => (
+        <span>
+          {items.map((word) => (
+            <>
+              <b>{word}</b>
+              <i class="mq-dot" />
+            </>
+          ))}
+        </span>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .mq {
+    position: relative;
+    z-index: 2;
+    padding: 18px 0;
+  }
+
+  .mq b {
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: clamp(38px, 6vw, 84px);
+    line-height: 1;
+    text-transform: uppercase;
+    padding: 0 0.35em;
+    white-space: nowrap;
+  }
+
+  .mq-dot {
+    width: 0.55em;
+    height: 0.55em;
+    font-size: clamp(38px, 6vw, 84px);
+    flex: none;
+    border-radius: 3px;
+  }
+
+  .mq-yellow {
+    background: var(--y);
+    color: var(--deep);
+  }
+
+  .mq-yellow .mq-dot {
+    background: conic-gradient(var(--deep) 25%, var(--y) 0 50%, var(--deep) 0 75%, var(--y) 0) 0 0 / 50% 50%;
+  }
+
+  .mq-yellow.tilt {
+    transform: rotate(-1.5deg);
+    margin: 10px -2vw 0;
+  }
+
+  .mq-outline,
+  .mq-dark {
+    background: var(--deep);
+    border-block: 1px solid var(--line);
+  }
+
+  .mq-outline b {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(244, 244, 242, 0.45);
+  }
+
+  .mq-dark b {
+    color: var(--ink);
+  }
+
+  .mq-outline .mq-dot,
+  .mq-dark .mq-dot {
+    width: 0.28em;
+    height: 0.28em;
+    border-radius: 50%;
+    background: var(--y);
+  }
+
+  .mq-outline.tilt,
+  .mq-dark.tilt {
+    transform: rotate(1.2deg);
+    margin: 0 -2vw;
+  }
+</style>

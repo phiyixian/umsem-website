@@ -1,0 +1,559 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Marquee from '../components/Marquee.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../data/site';
+import { technicalDepartments, adminDepartments } from '../data/departments';
+
+const allDepartments = [...technicalDepartments, ...adminDepartments];
+const { recruitment } = site;
+
+const perks = [
+  {
+    title: 'Real engineering, not slides',
+    body: 'Design in CAD, fabricate carbon fibre, solder PCBs, tune battery packs, and test in the lab.',
+  },
+  {
+    title: 'Cross-faculty teamwork',
+    body: 'Work alongside students from Mechanical, Electrical, Computer Science, Finance, and Media.',
+  },
+  {
+    title: 'Industry exposure',
+    body: 'Join factory visits, technical reviews with practising engineers, and sponsor networking events.',
+  },
+  {
+    title: 'International competition',
+    body: 'Represent Universiti Malaya and Malaysia at Shell Eco-marathon United States, raced at the Indianapolis Motor Speedway.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'Do I need to be from the Faculty of Engineering to join?',
+    a: 'No! While technical departments naturally attract engineering and CS students, UM-SEM welcomes Universiti Malaya students from all faculties—especially across Industrial Relations, Finance & Sponsorship, Multimedia & Publicity, and I.T.',
+  },
+  {
+    q: 'Do I need prior experience with race cars or CAD?',
+    a: 'Not at all. Curiosity, reliability, and willingness to learn matter most. Senior members and HODs run onboarding workshops and design reviews throughout the season.',
+  },
+  {
+    q: 'When does recruitment open?',
+    a: `We typically open recruitment ahead of a new build cycle. Follow ${site.socials.instagram.handle} on Instagram for official intake announcements, briefing dates, and interview slots.`,
+  },
+  {
+    q: 'What is the weekly time commitment?',
+    a: 'Commitment varies across the academic calendar—lighter during exam periods and more hands-on during design reviews, fabrication sprints, and pre-competition testing.',
+  },
+];
+
+const closingCards =
+  recruitment.open && recruitment.applyUrl
+    ? [
+        {
+          href: recruitment.applyUrl,
+          kicker: 'Intake open',
+          title: 'Apply now',
+          cursor: 'Apply',
+          external: true,
+        },
+        {
+          href: '/contact?topic=recruitment',
+          kicker: 'Not sure yet?',
+          title: 'Ask us anything',
+          cursor: 'Ask',
+        },
+      ]
+    : [
+        {
+          href: site.socials.instagram.url,
+          kicker: 'Next intake',
+          title: `Follow ${site.socials.instagram.handle}`,
+          cursor: 'Follow',
+          external: true,
+        },
+        {
+          href: '/contact?topic=recruitment',
+          kicker: 'Not sure yet?',
+          title: 'Ask us anything',
+          cursor: 'Ask',
+        },
+      ];
+---
+
+<BaseLayout
+  title="Join Us"
+  description="Explore all 10 technical and admin departments in UM-SEM and learn how Universiti Malaya students can join our next recruitment intake."
+>
+  <PageHero
+    word="JOIN"
+    index="06"
+    lede="Whether you love CAD and soldering irons or sponsorships, photography and web engineering, there is a place for you on the Universiti Malaya Shell Eco-marathon team."
+  >
+    <Fragment slot="title">Build the next <span><span class="nowrap">UM-SEM</span> car</span> with us.</Fragment>
+
+    <!-- Config-driven recruitment status -->
+    <div class:list={['status', { open: recruitment.open }]} data-intro>
+      <div class="status-copy">
+        <span class="status-light" aria-hidden="true"></span>
+        <div>
+          <b>{recruitment.open ? 'Intake open' : 'Intake closed'} · {recruitment.intakeLabel}</b>
+          <p>
+            {
+              recruitment.open
+                ? 'Applications are open! Pick a department below and apply today.'
+                : recruitment.nextIntakeNote
+            }
+          </p>
+        </div>
+      </div>
+      <div class="status-actions">
+        {
+          recruitment.open && recruitment.applyUrl ? (
+            <a
+              class="btn fill"
+              href={recruitment.applyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Apply now
+            </a>
+          ) : (
+            <>
+              <a
+                class="btn fill"
+                href={site.socials.instagram.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Follow {site.socials.instagram.handle}
+              </a>
+              <a
+                class="btn ghost"
+                href={`mailto:${site.email}?subject=UM-SEM%20Next%20Intake%20Interest`}
+              >
+                Register interest
+              </a>
+            </>
+          )
+        }
+      </div>
+    </div>
+  </PageHero>
+
+  <!-- ============ WHY JOIN ============ -->
+  <section class="band">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2 class="display" data-split>What you'll <span>gain</span></h2>
+        </div>
+      </div>
+      <ol class="rows" data-reveal-stagger>
+        {
+          perks.map((p, i) => (
+            <li class="row-item">
+              <span class="row-num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{p.title}</h3>
+              <div class="row-body">
+                <p>{p.body}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <Marquee words={allDepartments.map((d) => d.name)} variant="yellow" speed={0.8} label="All departments" />
+
+  <!-- ============ DEPARTMENTS ============ -->
+  <section class="band deep" id="departments">
+    <div class="wrap-wide" data-dept-filter>
+      <div class="section-head">
+        <div>
+          <h2 class="display" data-split>All {allDepartments.length} <span>departments</span></h2>
+        </div>
+
+        <div class="chip-tabs" role="tablist" aria-label="Filter departments" data-reveal>
+          <button type="button" class="chip-tab active" data-track="All" role="tab" aria-selected="true">
+            All ({allDepartments.length})
+          </button>
+          <button type="button" class="chip-tab" data-track="Technical" role="tab" aria-selected="false">
+            Technical ({technicalDepartments.length})
+          </button>
+          <button type="button" class="chip-tab" data-track="Admin" role="tab" aria-selected="false">
+            Admin ({adminDepartments.length})
+          </button>
+        </div>
+      </div>
+
+      <div class="dept-grid" data-reveal-stagger>
+        {
+          allDepartments.map((d, i) => (
+            <article class="dept-item" data-dept-track={d.track}>
+              <div class="dept-top">
+                <span class="dept-num">{String(i + 1).padStart(2, '0')}</span>
+                <span class="dept-tags">
+                  <span class="dept-track">{d.track}</span>
+                  <span class="dept-grp">{d.group}</span>
+                </span>
+              </div>
+              <h3>{d.name}</h3>
+              <p>{d.summary}</p>
+              <ul>
+                {d.responsibilities.map((r) => (
+                  <li>{r}</li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="band">
+    <div class="wrap-wide faq-wrap">
+      <div class="faq-head">
+        <h2 class="display" data-split>Recruitment <span>FAQ</span></h2>
+        <p class="lede" data-reveal>
+          Still unsure which department matches your skills? Drop us a message and we'll help you
+          find the right fit.
+        </p>
+        <div data-reveal>
+          <a class="btn ghost" href="/contact?topic=recruitment">Ask a question</a>
+        </div>
+      </div>
+
+      <div class="faq-list" data-reveal-stagger>
+        {
+          faqs.map((item, i) => (
+            <details class="faq-item">
+              <summary>
+                <span class="faq-num">{String(i + 1).padStart(2, '0')}</span>
+                <span class="faq-q">{item.q}</span>
+                <i aria-hidden="true" />
+              </summary>
+              <p>{item.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand cards={closingCards}>
+    Your seat in <span>the workshop.</span>
+  </CtaBand>
+</BaseLayout>
+
+<style>
+  /* Status */
+  .status {
+    margin-top: 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: rgba(255, 255, 255, 0.03);
+    padding: 20px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .status.open {
+    border-color: var(--y);
+    background: rgba(241, 201, 26, 0.08);
+  }
+
+  .status-copy {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .status-light {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    margin-top: 6px;
+    border-radius: 50%;
+    background: #8a8a85;
+  }
+
+  .status.open .status-light {
+    background: #3ddc84;
+    box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.6);
+    animation: live 1.8s ease-out infinite;
+  }
+
+  @keyframes live {
+    to {
+      box-shadow: 0 0 0 12px rgba(61, 220, 132, 0);
+    }
+  }
+
+  .status b {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--y);
+  }
+
+  .status p {
+    margin: 4px 0 0;
+    color: var(--ink-soft);
+    font-size: 15px;
+  }
+
+  .status-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* Departments */
+  .dept-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .dept-item {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: clamp(22px, 2.4vw, 30px);
+    transition: border-color 0.3s;
+  }
+
+  .dept-item:hover {
+    border-color: rgba(241, 201, 26, 0.55);
+  }
+
+  .dept-item[hidden] {
+    display: none;
+  }
+
+  .dept-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .dept-num {
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: clamp(48px, 4.4vw, 70px);
+    line-height: 0.8;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--y);
+    transition: color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .dept-item:hover .dept-num {
+    color: var(--y);
+  }
+
+  .dept-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  .dept-track {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: var(--y-dim);
+    color: var(--y);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .dept-grp {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--mute);
+    border: 1px solid var(--line);
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+
+  .dept-item h3 {
+    font-size: clamp(28px, 2.6vw, 38px);
+    margin-bottom: 8px;
+  }
+
+  .dept-item p {
+    font-size: 15px;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+  }
+
+  .dept-item ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 15px;
+    color: var(--mute);
+  }
+
+  .dept-item li {
+    margin: 3px 0;
+  }
+
+  /* FAQ */
+  .faq-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(28px, 5vw, 80px);
+    align-items: start;
+  }
+
+  .faq-head {
+    position: sticky;
+    top: calc(var(--nav-h) + 30px);
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+  }
+
+  .faq-head .lede {
+    margin: 0;
+  }
+
+  .faq-list {
+    border-top: 1px solid var(--line);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .faq-item summary {
+    list-style: none;
+    cursor: pointer;
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 28px;
+    gap: 14px;
+    align-items: center;
+    padding: 26px 0;
+  }
+
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-num {
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--y);
+  }
+
+  .faq-q {
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: clamp(22px, 2.2vw, 32px);
+    line-height: 1.05;
+    transition: color 0.25s;
+  }
+
+  .faq-item summary:hover .faq-q {
+    color: var(--y);
+  }
+
+  /* Plus that rotates into a minus */
+  .faq-item summary i {
+    position: relative;
+    width: 22px;
+    height: 22px;
+    justify-self: end;
+  }
+
+  .faq-item summary i::before,
+  .faq-item summary i::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--y);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .faq-item summary i::after {
+    transform: rotate(90deg);
+  }
+
+  .faq-item[open] summary i::after {
+    transform: rotate(0deg);
+  }
+
+  .faq-item p {
+    margin: 0 0 26px 62px;
+    font-size: 16px;
+    color: var(--ink-soft);
+    max-width: 60ch;
+  }
+
+  @media (max-width: 960px) {
+    .faq-wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .faq-head {
+      position: static;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .dept-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .faq-item summary {
+      grid-template-columns: 36px minmax(0, 1fr) 22px;
+    }
+
+    .faq-item p {
+      margin-left: 50px;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-dept-filter]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('.chip-tab')];
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-dept-track]')];
+
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const track = btn.dataset.track || 'All';
+        tabs.forEach((t) => {
+          const active = t === btn;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        cards.forEach((card) => {
+          card.hidden = track !== 'All' && card.dataset.deptTrack !== track;
+        });
+      });
+    });
+  });
+</script>

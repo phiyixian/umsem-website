@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+---
+
+<BaseLayout title="Page Not Found" description="The page you were looking for is off the track.">
+  <PageHero
+    word="404"
+    lede="The link you followed doesn't exist on our 2027 circuit. Head back to the pit lane."
+  >
+    <Fragment slot="title">Off track. <span>Page not found.</span></Fragment>
+    <Fragment slot="actions">
+      <a class="btn fill" href="/">Back to home</a>
+      <a class="btn ghost" href="/car">Explore the car</a>
+      <a class="btn ghost" href="/sponsors">Partner with us</a>
+    </Fragment>
+  </PageHero>
+</BaseLayout>

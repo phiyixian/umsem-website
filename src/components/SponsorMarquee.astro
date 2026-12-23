@@ -1,0 +1,155 @@
+---
+import { Image } from 'astro:assets';
+import { sponsors } from '../data/sponsors';
+
+interface Props {
+  heading?: string;
+}
+
+const { heading = 'Powered by our partners' } = Astro.props;
+const repeats = [0, 1, 2];
+---
+
+<section class="track" aria-label="Our partners">
+  <div class="track-head">
+    <span>{heading}</span>
+    <a href="/sponsors">See all sponsorship tiers &rarr;</a>
+  </div>
+  <div class="belt">
+    {
+      [false, true].map((isClone) =>
+        repeats.map(() => (
+          <>
+            {sponsors.map((s) => (
+              <div class="board" aria-hidden={isClone ? 'true' : undefined}>
+                <Image src={s.img} alt={isClone ? '' : s.name} height={64} loading="lazy" />
+              </div>
+            ))}
+            <a
+              class="board open"
+              href="/sponsors"
+              tabindex={isClone ? -1 : undefined}
+              aria-hidden={isClone ? 'true' : undefined}
+            >
+              Your logo here
+              <small>Become a partner</small>
+            </a>
+          </>
+        ))
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .track {
+    background: var(--deep);
+    padding: 26px 0 30px;
+    overflow: hidden;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .track-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--mute);
+    padding: 0 var(--gutter) 16px;
+    max-width: var(--max-w-wide);
+    margin: 0 auto;
+  }
+
+  .track-head a {
+    color: var(--y);
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .track-head a:hover {
+    text-decoration: underline;
+  }
+
+  .belt {
+    display: flex;
+    width: max-content;
+    animation: roll 40s linear infinite;
+  }
+
+  .track:hover .belt {
+    animation-play-state: paused;
+  }
+
+  .board {
+    flex: none;
+    width: 290px;
+    height: 114px;
+    margin-right: 18px;
+    background: #fff;
+    border-radius: var(--radius-sm);
+    display: grid;
+    place-items: center;
+    padding: 18px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .board::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 8px;
+    background: repeating-linear-gradient(90deg, var(--y) 0 22px, #1d1d1d 22px 44px);
+  }
+
+  .board img {
+    max-height: 60px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  .board.open {
+    background: #262626;
+    border: 2px dashed #6a6a6a;
+    color: var(--ink);
+    text-decoration: none;
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: 26px;
+    text-align: center;
+    line-height: 1.05;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+
+  .board.open:hover {
+    border-color: var(--y);
+    background: #2f2f2f;
+  }
+
+  .board.open small {
+    display: block;
+    font: 600 14px var(--body);
+    font-style: normal;
+    color: var(--y);
+    margin-top: 6px;
+  }
+
+  @keyframes roll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .track {
+      overflow-x: auto;
+    }
+  }
+</style>

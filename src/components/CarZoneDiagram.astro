@@ -1,0 +1,304 @@
+---
+import { tiers } from '../data/sponsors';
+
+const tierMap = JSON.stringify(
+  Object.fromEntries(
+    tiers.map((t) => [t.id, { name: t.name, zones: t.zones, summary: t.zoneSummary }])
+  )
+);
+---
+
+<div class="zone-widget" data-tier-map={tierMap}>
+  <div class="zone-controls" role="tablist" aria-label="Preview logo placement by sponsorship tier">
+    <button type="button" class="zone-tab active" data-tier="all" role="tab" aria-selected="true">
+      All zones
+    </button>
+    <button type="button" class="zone-tab" data-tier="premium" role="tab" aria-selected="false">
+      Premium · Title
+    </button>
+    <button type="button" class="zone-tab" data-tier="diamond" role="tab" aria-selected="false">
+      Diamond
+    </button>
+    <button type="button" class="zone-tab" data-tier="platinum" role="tab" aria-selected="false">
+      Platinum
+    </button>
+    <button type="button" class="zone-tab" data-tier="gold" role="tab" aria-selected="false">
+      Gold
+    </button>
+  </div>
+
+  <div class="place">
+    <figure class="car-fig">
+      <svg
+        viewBox="0 0 640 230"
+        role="img"
+        aria-label="Side view of the UM-SEM prototype showing logo zones: bumper at the nose, sides along the body, rear at the tail"
+      >
+        <defs>
+          <linearGradient id="bodyG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f6f6f3"></stop>
+            <stop offset="1" stop-color="#b9b9b4"></stop>
+          </linearGradient>
+          <clipPath id="bodyC">
+            <path
+              d="M40 150 C 60 95, 170 62, 330 58 C 470 55, 560 92, 606 140 C 612 150, 606 158, 590 160 L 70 162 C 48 162, 36 158, 40 150 Z"
+            ></path>
+          </clipPath>
+        </defs>
+
+        <ellipse cx="320" cy="200" rx="290" ry="12" fill="#000" opacity=".35"></ellipse>
+        <path
+          d="M40 150 C 60 95, 170 62, 330 58 C 470 55, 560 92, 606 140 C 612 150, 606 158, 590 160 L 70 162 C 48 162, 36 158, 40 150 Z"
+          fill="url(#bodyG)"
+        ></path>
+
+        <g clip-path="url(#bodyC)">
+          <rect
+            class="car-zone"
+            data-zone="bumper"
+            x="30"
+            y="40"
+            width="120"
+            height="140"
+            fill="#f1c91a"
+          ></rect>
+          <rect
+            class="car-zone"
+            data-zone="sides"
+            x="200"
+            y="110"
+            width="250"
+            height="34"
+            rx="4"
+            fill="#7fd1ff"
+          ></rect>
+          <rect
+            class="car-zone"
+            data-zone="rear"
+            x="500"
+            y="40"
+            width="120"
+            height="140"
+            fill="#ff8a5c"
+          ></rect>
+          <rect x="0" y="152" width="640" height="20" fill="#000" opacity=".12"></rect>
+        </g>
+
+        <path d="M235 70 C 270 40, 360 38, 395 64 Z" fill="#2b3a44" opacity=".85"></path>
+        <path d="M250 64 C 280 48, 340 47, 370 60" stroke="#fff" stroke-width="3" fill="none" opacity=".5"></path>
+        <path d="M70 120 C 160 76, 330 64, 470 76" stroke="#fff" stroke-width="3" fill="none" opacity=".7"></path>
+        <g fill="#1d1d1d">
+          <circle cx="130" cy="170" r="24"></circle>
+          <circle cx="510" cy="170" r="24"></circle>
+        </g>
+        <g fill="#777">
+          <circle cx="130" cy="170" r="9"></circle>
+          <circle cx="510" cy="170" r="9"></circle>
+        </g>
+
+        <!-- Zone callout labels -->
+        <g font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#f4f4f2" opacity="0.82">
+          <text x="88" y="34" text-anchor="middle">BUMPER</text>
+          <text x="325" y="102" text-anchor="middle">SIDES</text>
+          <text x="556" y="34" text-anchor="middle">REAR</text>
+        </g>
+      </svg>
+    </figure>
+
+    <div class="zone-info">
+      <h3 class="sub-h" style="margin-bottom: 12px">Choose your spot on the car</h3>
+      <p class="zone-status" id="zoneStatus">
+        Select a tier above to preview which zones on the 2027 prototype are included.
+      </p>
+      <div class="legend">
+        <div class="legend-item" data-legend="bumper">
+          <i style="background: #f1c91a"></i>
+          <span><b>Bumper zone</b>: Premium only, the most visible spot on the nose.</span>
+        </div>
+        <div class="legend-item" data-legend="sides">
+          <i style="background: #7fd1ff"></i>
+          <span><b>Sides</b>: Premium and Diamond.</span>
+        </div>
+        <div class="legend-item" data-legend="rear">
+          <i style="background: #ff8a5c"></i>
+          <span><b>Rear</b>: Premium, Diamond and Platinum.</span>
+        </div>
+      </div>
+      <p class="rule-note">
+        Under Shell Eco-marathon competition rules, no sponsor logo can be larger than the Shell logo (400 cm²).
+      </p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .zone-widget {
+    background: var(--deep);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: clamp(22px, 3.2vw, 36px);
+  }
+
+  .zone-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+
+  .zone-tab {
+    min-height: 38px;
+    padding: 0 15px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink-soft);
+    font: 600 14px var(--body);
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .zone-tab:hover {
+    border-color: var(--y);
+    color: var(--ink);
+  }
+
+  .zone-tab.active {
+    background: var(--y);
+    border-color: var(--y);
+    color: var(--deep);
+    font-weight: 700;
+  }
+
+  .place {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 48px);
+    align-items: center;
+  }
+
+  .car-fig {
+    margin: 0;
+  }
+
+  .car-fig svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .car-zone {
+    opacity: 0.9;
+    transition: opacity 0.2s ease;
+  }
+
+  .car-zone.dimmed {
+    opacity: 0.12;
+  }
+
+  .zone-status {
+    background: var(--card);
+    border-left: 3px solid var(--y);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: var(--ink);
+    margin: 0 0 18px;
+  }
+
+  .legend {
+    display: grid;
+    gap: 10px;
+  }
+
+  .legend-item {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    gap: 12px;
+    font-size: 15px;
+    transition: opacity 0.2s;
+  }
+
+  .legend-item.dimmed {
+    opacity: 0.35;
+  }
+
+  .legend-item i {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    margin-top: 3px;
+  }
+
+  .rule-note {
+    font-size: 13px;
+    color: var(--mute);
+    margin: 16px 0 0;
+  }
+
+  @media (max-width: 920px) {
+    .place {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.zone-widget[data-tier-map]').forEach((widget) => {
+    const raw = widget.dataset.tierMap;
+    if (!raw) return;
+
+    const map: Record<string, { name: string; zones: string[]; summary: string }> = JSON.parse(raw);
+    const tabs = [...widget.querySelectorAll<HTMLButtonElement>('.zone-tab')];
+    const zones = [...widget.querySelectorAll<SVGElement>('.car-zone')];
+    const legends = [...widget.querySelectorAll<HTMLElement>('.legend-item')];
+    const status = widget.querySelector<HTMLElement>('#zoneStatus');
+
+    const applyTier = (tierId: string) => {
+      tabs.forEach((btn) => {
+        const active = btn.dataset.tier === tierId;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+
+      if (tierId === 'all') {
+        zones.forEach((z) => z.classList.remove('dimmed'));
+        legends.forEach((l) => l.classList.remove('dimmed'));
+        if (status) {
+          status.textContent =
+            'Select a tier above to preview which zones on the 2027 prototype are included.';
+        }
+        return;
+      }
+
+      const info = map[tierId];
+      if (!info) return;
+
+      zones.forEach((z) => {
+        const name = z.dataset.zone || '';
+        z.classList.toggle('dimmed', !info.zones.includes(name));
+      });
+
+      legends.forEach((l) => {
+        const name = l.dataset.legend || '';
+        l.classList.toggle('dimmed', !info.zones.includes(name));
+      });
+
+      if (status) {
+        status.textContent = `${info.name}: ${info.summary}`;
+      }
+    };
+
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => applyTier(btn.dataset.tier || 'all'));
+    });
+
+    // Also allow external tier cards on the page to trigger this preview
+    document.querySelectorAll<HTMLElement>('[data-select-tier]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const tierId = el.dataset.selectTier;
+        if (tierId) applyTier(tierId);
+      });
+    });
+  });
+</script>

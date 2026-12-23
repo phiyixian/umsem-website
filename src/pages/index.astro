@@ -1,0 +1,826 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PitBoard from '../components/PitBoard.astro';
+import SponsorMarquee from '../components/SponsorMarquee.astro';
+import Timeline from '../components/Timeline.astro';
+import Marquee from '../components/Marquee.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site } from '../data/site';
+import { technicalDepartments } from '../data/departments';
+import logo from '../assets/img/logo.png';
+import heroImg from '../assets/img/hero.jpg';
+import wsAdvisor from '../assets/img/ws-advisor.jpg';
+
+const latestUpdates = (await getCollection('updates'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 4);
+
+const formatDate = (d: Date) =>
+  d.toLocaleDateString('en-MY', { day: '2-digit', month: 'short', year: 'numeric' });
+
+const facts = site.quickFacts.map((f) => {
+  const num = f.value.match(/^[\d.]+/)?.[0] ?? '';
+  return { ...f, num, suffix: f.value.slice(num.length) };
+});
+
+const marqueeWords = [
+  'Go further on less',
+  'Battery-electric prototype',
+  'Shell Eco-marathon 2027',
+  'Built by students',
+  'Universiti Malaya',
+];
+---
+
+<BaseLayout description={site.description} motion>
+  <!-- ============ PRELOADER ============ -->
+  <div class="preloader" data-preloader aria-hidden="true">
+    <div class="pre-top" data-pre-fade>
+      <Image src={logo} alt="" width={90} height={88} loading="eager" />
+      <span>Season 2026/27</span>
+    </div>
+    <div data-pre-fade>
+      <div class="pre-count"><span data-pre-count>000</span><small>%</small></div>
+      <div class="pre-bar-wrap"><div class="pre-bar" data-pre-bar></div></div>
+    </div>
+    <div class="pre-bottom" data-pre-fade>
+      <span>UM-SEM</span>
+      <span>Warming up the grid</span>
+    </div>
+  </div>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" data-hero>
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-word" aria-hidden="true" data-hero-word>UM-SEM</div>
+
+    <div class="hero-stage" aria-hidden="true">
+      <canvas id="heroCanvas"></canvas>
+    </div>
+
+    <div class="hero-fallback" aria-hidden="true">
+      <Image src={heroImg} alt="" width={1600} loading="lazy" />
+    </div>
+
+    <div class="hero-content wrap-wide" data-hero-content>
+      <div class="hero-copy">
+        <h1 data-hero-title>We build energy-efficient vehicles, <span>period.</span></h1>
+        <p class="sub" data-hero-fade>
+          More than 50 students designing and building a battery-electric prototype to race in
+          the United States in April 2027.
+        </p>
+        <div class="cta" data-hero-fade>
+          <a class="btn fill" href="/sponsors">Partner with us</a>
+          <a class="btn ghost" href="/car">Explore the car</a>
+        </div>
+      </div>
+      <div class="hero-pit" data-hero-pit>
+        <PitBoard />
+      </div>
+    </div>
+
+    <div class="scroll-cue" data-hero-fade aria-hidden="true">
+      <span>Scroll</span>
+      <i></i>
+    </div>
+  </section>
+
+  <!-- ============ VELOCITY MARQUEE ============ -->
+  <Marquee words={marqueeWords} label="Team motto" />
+
+  <!-- ============ MANIFESTO ============ -->
+  <section class="manifesto band">
+    <div class="wrap">
+      <p class="manifesto-text" data-scrub-words>
+        UM-SEM is Universiti Malaya's Shell Eco-marathon team. <span class="hl">50+ students.</span>
+        <span class="hl">One battery-electric prototype.</span> In this race the winner is not the
+        fastest car. It is the one that goes <span class="hl">furthest on the least energy.</span>
+      </p>
+      <div class="manifesto-links" data-reveal>
+        <a href="/about" class="text-link" data-cursor="Read">Our story &amp; legacy</a>
+        <a href="/team" class="text-link" data-cursor="Meet">Meet the team</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CLIP REVEAL PHOTO + COUNTERS ============ -->
+  <section class="reveal-photo">
+    <div class="clip-frame" data-clip data-clip-radius="0px">
+      <Image
+        src={heroImg}
+        alt="The UM-SEM team together in the workshop"
+        width={1800}
+        loading="lazy"
+      />
+      <div class="clip-shade" aria-hidden="true"></div>
+    </div>
+    <div class="photo-facts wrap-wide">
+      {
+        facts.map((f) => (
+          <div class="pf">
+            <b data-count={f.num} data-suffix={f.suffix}>
+              {f.value}
+            </b>
+            <span>{f.label}</span>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- ============ DEPARTMENTS (HORIZONTAL SCROLL) ============ -->
+  <section class="hscroll" data-hscroll>
+    <div class="hs-head wrap-wide">
+      <div>
+        <h2 data-split>Six departments, one car</h2>
+      </div>
+      <div class="hs-progress" aria-hidden="true"><span data-hscroll-bar></span></div>
+    </div>
+
+    <div class="hs-track" data-hscroll-track data-lenis-prevent-horizontal>
+      {
+        technicalDepartments.map((d, i) => (
+          <article class="hs-card">
+            <div class="hs-num">{String(i + 1).padStart(2, '0')}</div>
+            <div class="hs-body">
+              <span class="hs-grp">{d.group}</span>
+              <h3>{d.name}</h3>
+              <p>{d.summary}</p>
+              <ul>
+                {d.responsibilities.slice(0, 3).map((r) => (
+                  <li>{r}</li>
+                ))}
+              </ul>
+              {d.currentFocus && (
+                <div class="hs-focus">
+                  <b>Now:</b> {d.currentFocus}
+                </div>
+              )}
+            </div>
+          </article>
+        ))
+      }
+      <a class="hs-card hs-end" href="/car" data-cursor="Explore">
+        <span>Deep dive into the 2027 prototype</span>
+        <b>The car &rarr;</b>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============ LEGACY ============ -->
+  <section class="legacy band">
+    <div class="wrap legacy-grid">
+      <div class="legacy-copy">
+        <h2 data-split>We have been on the podium before</h2>
+        <div class="legacy-nums">
+          <div data-reveal>
+            <b data-count="2" data-suffix="nd">2nd</b>
+            <span>Prototype hydrogen class<br />SEM Asia 2012</span>
+          </div>
+          <div data-reveal data-delay="0.12">
+            <b data-count="89.1">89.1</b>
+            <span>km per kWh<br />Team UMech</span>
+          </div>
+        </div>
+        <p data-reveal>
+          Universiti Malaya students brought home Malaysia's first award at Shell Eco-marathon
+          Asia 2012. UM-SEM picks up that story with a new generation and a new energy class.
+        </p>
+      </div>
+      <figure class="legacy-media" data-clip>
+        <Image
+          src={wsAdvisor}
+          alt="Team members with the existing UM-SEM car, number 201, in the workshop"
+          width={1000}
+          loading="lazy"
+        />
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ ROAD TO 2027 ============ -->
+  <section class="band road">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2 data-split>Road to Shell Eco-marathon 2027</h2>
+        </div>
+        <p class="lede" data-reveal>Our first full season back on the grid, lap by lap.</p>
+      </div>
+      <div data-reveal>
+        <Timeline />
+      </div>
+    </div>
+  </section>
+
+  <SponsorMarquee />
+
+  <!-- ============ LATEST UPDATES (HOVER LIST) ============ -->
+  <section class="band updates" data-hover-list>
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2 data-split>Latest updates</h2>
+        </div>
+        <a class="btn ghost" href="/updates">All updates</a>
+      </div>
+
+      <ul class="u-list" data-reveal-stagger>
+        {
+          latestUpdates.map((post) => (
+            <li>
+              <a class="u-row" href={`/updates/${post.id}`} data-hover-row data-cursor="Read">
+                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                <span class="u-title">{post.data.title}</span>
+                <span class="u-cat">{post.data.category}</span>
+                <span class="u-arrow" aria-hidden="true">
+                  &rarr;
+                </span>
+                <Image
+                  class="u-thumb"
+                  src={post.data.cover}
+                  alt=""
+                  width={240}
+                  loading="lazy"
+                />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="hover-media" data-hover-media aria-hidden="true">
+      {
+        latestUpdates.map((post) => (
+          <Image data-hover-img src={post.data.cover} alt="" width={520} loading="lazy" />
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- ============ FINAL CTA ============ -->
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  /* ================= HERO ================= */
+  .hero {
+    position: relative;
+    min-height: max(100svh, 700px);
+    margin-top: calc(var(--nav-h) * -1);
+    padding-top: var(--nav-h);
+    display: grid;
+    align-items: end;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--deep);
+  }
+
+  .hero-glow {
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    background:
+      radial-gradient(60% 50% at 50% 38%, rgba(241, 201, 26, 0.16), transparent 70%),
+      radial-gradient(40% 30% at 50% 62%, rgba(255, 255, 255, 0.05), transparent 70%),
+      linear-gradient(180deg, #151515 0%, var(--deep) 60%, var(--bg) 100%);
+  }
+
+  .hero-word {
+    position: absolute;
+    left: 50%;
+    top: 30%;
+    transform: translate(-50%, -50%);
+    z-index: -2;
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: clamp(130px, 26vw, 440px);
+    line-height: 0.8;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(244, 244, 242, 0.1);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .hero-stage {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .hero-stage canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .hero-fallback {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .hero-fallback img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.45;
+  }
+
+  :global(.hero.no-webgl) .hero-fallback {
+    display: block;
+  }
+
+
+  .hero-content {
+    width: 100%;
+    padding: 0 var(--gutter) clamp(56px, 7vw, 92px);
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 40px;
+    align-items: end;
+  }
+
+  .hero h1 {
+    font-size: clamp(46px, 6.6vw, 96px);
+    line-height: 0.95;
+    text-shadow: 0 2px 30px rgba(0, 0, 0, 0.45);
+  }
+
+  .hero h1 span {
+    color: var(--y);
+  }
+
+  .hero .sub {
+    font-size: clamp(16px, 1.4vw, 19px);
+    color: #e2e2de;
+    margin: 18px 0 26px;
+    max-width: 44ch;
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .scroll-cue {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+
+  .scroll-cue i {
+    width: 1.5px;
+    height: 34px;
+    background: linear-gradient(var(--y), transparent);
+    animation: cue 1.8s ease-in-out infinite;
+    transform-origin: top;
+  }
+
+  @keyframes cue {
+    0% {
+      transform: scaleY(0);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+    100% {
+      transform: scaleY(1);
+      opacity: 0;
+    }
+  }
+
+  /* ================= MANIFESTO ================= */
+  .manifesto {
+    padding-top: clamp(90px, 12vw, 170px);
+    padding-bottom: clamp(70px, 9vw, 130px);
+  }
+
+  .manifesto-text {
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: clamp(34px, 5.2vw, 76px);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    max-width: 20ch;
+    margin: 6px 0 40px;
+    color: var(--ink);
+  }
+
+  .manifesto-text .hl {
+    color: var(--y);
+  }
+
+  .manifesto-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+  }
+
+  /* ================= CLIP PHOTO ================= */
+  .reveal-photo {
+    position: relative;
+  }
+
+  .clip-frame {
+    position: relative;
+    height: min(92svh, 860px);
+    overflow: hidden;
+  }
+
+  .clip-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 35%;
+  }
+
+  .clip-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 45%, rgba(17, 17, 17, 0.88) 100%);
+  }
+
+  .photo-facts {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: clamp(24px, 4vw, 52px);
+    padding: 0 var(--gutter);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .pf {
+    border-top: 2px solid var(--y);
+    padding-top: 14px;
+  }
+
+  .pf b {
+    display: block;
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: clamp(44px, 6vw, 92px);
+    line-height: 0.9;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pf span {
+    font-size: 14px;
+    color: var(--ink-soft);
+  }
+
+  /* ================= HORIZONTAL DEPARTMENTS ================= */
+  .hscroll {
+    background: var(--deep);
+    padding: calc(var(--nav-h) + 40px) 0 60px;
+    overflow: clip;
+  }
+
+  .hs-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 0 var(--gutter) 36px;
+  }
+
+  .hs-head h2 {
+    font-size: clamp(40px, 6vw, 84px);
+  }
+
+  .hs-progress {
+    display: none;
+    flex: 0 0 min(260px, 30vw);
+    height: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    margin-bottom: 14px;
+  }
+
+  .hs-progress span {
+    display: block;
+    height: 100%;
+    background: var(--y);
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+
+  .hs-track {
+    display: flex;
+    gap: 20px;
+    padding: 0 var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+  }
+
+  .hs-card {
+    flex: 0 0 clamp(300px, 30vw, 430px);
+    min-height: min(56svh, 520px);
+    background: var(--card);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-lg);
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+    scroll-snap-align: start;
+  }
+
+  .hs-num {
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: clamp(90px, 9vw, 150px);
+    line-height: 0.8;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--y);
+    margin-bottom: auto;
+  }
+
+  .hs-body {
+    margin-top: 28px;
+  }
+
+  .hs-grp {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--y);
+  }
+
+  .hs-card h3 {
+    font-size: clamp(28px, 2.6vw, 36px);
+    margin: 6px 0 10px;
+  }
+
+  .hs-card p {
+    font-size: 15px;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+  }
+
+  .hs-card ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 14px;
+    color: var(--mute);
+  }
+
+  .hs-focus {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--mute);
+  }
+
+  .hs-focus b {
+    color: var(--ink);
+  }
+
+  .hs-end {
+    background: var(--y);
+    color: var(--deep);
+    text-decoration: none;
+    justify-content: space-between;
+    border-color: var(--y);
+  }
+
+  .hs-end span {
+    font-weight: 700;
+    font-size: 16px;
+    max-width: 18ch;
+  }
+
+  .hs-end b {
+    font-family: var(--disp);
+    font-style: italic;
+    font-size: clamp(54px, 5vw, 80px);
+    line-height: 0.9;
+  }
+
+  /* ================= LEGACY ================= */
+  .legacy-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 72px);
+    align-items: center;
+  }
+
+  .legacy-copy h2 {
+    font-size: clamp(38px, 5vw, 64px);
+  }
+
+  .legacy-nums {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    margin: 28px 0;
+  }
+
+  .legacy-nums b {
+    display: block;
+    font-family: var(--disp);
+    font-style: italic;
+    font-weight: 800;
+    font-size: clamp(76px, 10vw, 140px);
+    line-height: 0.85;
+    color: var(--y);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .legacy-nums span {
+    font-size: 14px;
+    color: var(--mute);
+  }
+
+  .legacy-media {
+    margin: 0;
+    overflow: hidden;
+    border-radius: 18px;
+  }
+
+  .legacy-media img {
+    width: 100%;
+    aspect-ratio: 4 / 4.6;
+    object-fit: cover;
+  }
+
+  /* ================= ROAD ================= */
+  .road {
+    background: var(--deep);
+  }
+
+  /* ================= RESPONSIVE ================= */
+  @media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+    :global(.motion) .hs-track {
+      overflow: visible;
+      will-change: transform;
+    }
+
+    :global(.motion) .hs-progress {
+      display: block;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .hscroll {
+      padding-top: 70px;
+    }
+
+    .hs-track {
+      padding-bottom: 12px;
+    }
+
+    .hs-card {
+      flex-basis: min(82vw, 380px);
+      min-height: 440px;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .hero {
+      align-items: end;
+    }
+
+    .hero-content {
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: 46svh;
+      gap: 28px;
+    }
+
+    .hero-word {
+      top: 26%;
+    }
+
+
+    .scroll-cue {
+      display: none;
+    }
+
+    .legacy-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .photo-facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+  }
+</style>
+
+<script>
+  import { initMotion, whenIntroDone, gsap, ScrollTrigger, SplitText } from '../scripts/motion';
+  import { runPreloader } from '../scripts/preloader';
+  import type { HeroCarAPI } from '../scripts/heroCar';
+
+  const lenis = initMotion();
+  const motionOn = document.documentElement.classList.contains('motion');
+
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const canvas = document.querySelector<HTMLCanvasElement>('#heroCanvas');
+
+  // Load the 3D scene in its own chunk so text paints first
+  const carReady: Promise<HeroCarAPI | null> = (async () => {
+    if (!canvas) return null;
+    try {
+      const { mountHeroCar } = await import('../scripts/heroCar');
+      return mountHeroCar(canvas, { reduced: !motionOn });
+    } catch (err) {
+      console.warn('[UM-SEM] 3D hero unavailable, using photo fallback.', err);
+      hero?.classList.add('no-webgl');
+      return null;
+    }
+  })();
+
+  runPreloader(carReady);
+  if (motionOn) whenIntroDone(playHeroIntro);
+
+  carReady.then((car) => {
+    if (!hero || !car || !motionOn) return;
+
+    // Scroll velocity + hero progress feed the 3D scene
+    lenis?.on('scroll', () => {
+      car.state.velocity = lenis.velocity;
+    });
+    ScrollTrigger.create({
+      trigger: hero,
+      start: 'top top',
+      end: 'bottom top',
+      onUpdate: (self) => {
+        car.state.progress = self.progress;
+      },
+    });
+
+    whenIntroDone(() => gsap.to(car.state, { intro: 1, duration: 2.6, ease: 'power3.out' }));
+  });
+
+  function playHeroIntro() {
+    if (!hero) return;
+    const title = hero.querySelector<HTMLElement>('[data-hero-title]');
+    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+
+    tl.fromTo(
+      hero.querySelector('[data-hero-word]'),
+      { autoAlpha: 0, yPercent: -20, scale: 0.92 },
+      { autoAlpha: 1, yPercent: 0, scale: 1, duration: 1.8 },
+      0
+    );
+
+    if (title) {
+      const split = SplitText.create(title, { type: 'lines', mask: 'lines', linesClass: 'split-line' });
+      gsap.set(title, { autoAlpha: 1 });
+      tl.from(split.lines, { yPercent: 140, duration: 1.25, stagger: 0.09 }, 0.4);
+    }
+
+    tl.fromTo(
+      hero.querySelectorAll('[data-hero-fade]'),
+      { autoAlpha: 0, y: 16 },
+      { autoAlpha: 1, y: 0, duration: 0.55, stagger: 0.04 },
+      0.2
+    );
+    tl.fromTo(
+      hero.querySelector('[data-hero-pit]'),
+      { autoAlpha: 0, x: 70 },
+      { autoAlpha: 1, x: 0, duration: 1.3 },
+      0.95
+    );
+
+    // Hero copy drifts up and fades as you scroll away
+    gsap.to(hero.querySelector('[data-hero-content]'), {
+      yPercent: -18,
+      autoAlpha: 0,
+      ease: 'none',
+      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 25%', scrub: true },
+    });
+    gsap.to(hero.querySelector('[data-hero-word]'), {
+      yPercent: 40,
+      ease: 'none',
+      scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
+    });
+  }
+</script>
