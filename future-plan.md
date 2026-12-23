@@ -55,11 +55,11 @@ A practical checklist of completed upgrades and upcoming features for the **UM-S
   - [ ] If hosted online, add a *"Play UM-SEM Racer"* showcase card or CTA linking to the live game.
 
 ### 6. Clickable Sponsor Links
-- **Status:** `Sponsor` in `src/data/sponsors.ts` already supports an optional `url` field, currently blank.
-- **Files:** `src/data/sponsors.ts`, `src/pages/sponsors.astro`, `src/components/SponsorMarquee.astro`
+- **Status:** Complete on the Sponsors page (`/sponsors`).
+- **Files:** `src/data/sponsors.ts`, `src/pages/sponsors.astro`
 - **Steps:**
-  - [ ] Add official website URLs for `ERS Energy`, `RExcharge`, and `Li-Zainal Consulting Engineers` (plus any new partners).
-  - [ ] Wrap partner cards/logos with external links (`target="_blank" rel="noopener noreferrer"`).
+  - [x] Add official website URLs for ERS Energy, RExcharge, and Li-Zainal Consulting Engineers.
+  - [x] Make partner cards and logos clickable, with each website opening in a new tab.
 
 ### 7. High-Res Media & Short Video Loops
 - **Status:** Using the original 19 workshop photos (~120–250 KB each).

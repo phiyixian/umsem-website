@@ -35,16 +35,19 @@ export const sponsors: Sponsor[] = [
   {
     name: 'ERS Energy',
     img: spErs,
+    url: 'https://ers.my/',
     category: 'Clean Energy Partner',
   },
   {
     name: 'RExcharge',
     img: spRexcharge,
+    url: 'https://rexharge.com/',
     category: 'EV Charging Partner',
   },
   {
     name: 'Li-Zainal Consulting Engineers',
     img: spLizainal,
+    url: 'https://www.li-zainal.com/',
     category: 'Engineering Partner',
   },
 ];
